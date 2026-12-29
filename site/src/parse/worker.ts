@@ -1,8 +1,10 @@
 /// <reference lib="webworker" />
 import { demoTwoYears } from "../synth/demo.ts";
 import type { History } from "../traits/history.ts";
+import { measureYears } from "../traits/metrics.ts";
 import type { FileReport } from "./export.ts";
 import { readFiles } from "./files.ts";
+import { localClock } from "./localtime.ts";
 import type { WorkerReply, WorkerRequest } from "./messages.ts";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -18,6 +20,7 @@ function reply(history: History, reports: FileReport[], zone: string): WorkerRep
       to: history.end[history.n - 1],
       zone,
       reports,
+      years: measureYears(history, localClock(zone)),
     },
   };
 }

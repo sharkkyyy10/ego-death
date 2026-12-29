@@ -114,5 +114,39 @@ export const en = {
     privacyLink: "Spotify privacy page",
     helpLink: "What the files contain",
   },
+  self: {
+    h1: "Who do you think you are?",
+    lead: "Answer before you see any data. 50 means about average.",
+    low: "Less than most",
+    high: "More than most",
+    questions: [
+      "I keep finding artists I've never heard before.",
+      "I stick with my favourite artists.",
+      "I listen after midnight.",
+      "I skip songs.",
+      "I listen at the same times every day.",
+      "I play the same song again and again.",
+      "I spread my listening over many artists.",
+      "I'm always listening to something or on my phone.",
+    ],
+    figure: "Your shape, as you see it",
+    next: "Lock in my answers",
+  },
+  report: {
+    said: "You",
+    data: "Your data",
+    headline: (trait: string, self: number, data: number) =>
+      `You rated yourself ${self} on ${trait}. Your data says ${data}.`,
+    gapTitle: "Trait by trait",
+    axis: "Percentile among 1,000 invented listeners (0 to 100)",
+    source: (from: string, to: string, plays: string) =>
+      `Source: your listening history from ${from} to ${to}, ${plays} plays.`,
+    thin: "This history is short, so the numbers are shaky. A full year works best.",
+    figure: "White is what you said. Green is your data. The filled area is the gap.",
+    gapIndex: "Average gap",
+    points: "points",
+    redo: "Change my answers",
+    swap: "Use another history",
+  },
 };
 export type Dict = typeof en;

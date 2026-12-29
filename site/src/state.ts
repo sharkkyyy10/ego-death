@@ -1,16 +1,19 @@
 import type { Reading } from "./parse/messages.ts";
 import { NO_SCREEN, type ScreenTime } from "./parse/screen.ts";
+import { traitValues } from "./traits/traits.ts";
 
 /** Everything the site remembers. It lives in this browser's local storage and nowhere else. */
 export interface Session {
   version: 1;
+  /** The eight self-ratings, or null until they have been given. */
+  self: number[] | null;
   screen: ScreenTime;
   zone: string | null;
   reading: Reading | null;
 }
 
 const KEY = "ego-death:session";
-const fresh = (): Session => ({ version: 1, screen: NO_SCREEN, zone: null, reading: null });
+const fresh = (): Session => ({ version: 1, self: null, screen: NO_SCREEN, zone: null, reading: null });
 
 function load(): Session {
   try {
@@ -25,6 +28,14 @@ function load(): Session {
 let session = load();
 
 export const state = (): Readonly<Session> => session;
+
+/** Trait values of every measured year, oldest first. */
+export function yearValues(): number[][] {
+  return (session.reading?.years ?? []).map((y) => traitValues(y.metrics, session.screen.hours));
+}
+
+/** Trait values of the latest year, or null before any history was read. */
+export const dataValues = (): number[] | null => yearValues().at(-1) ?? null;
 
 export function patch(change: Partial<Session>): void {
   session = { ...session, ...change };

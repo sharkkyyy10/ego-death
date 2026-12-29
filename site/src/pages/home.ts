@@ -1,11 +1,11 @@
+import profile from "../data/demo-profile.json" with { type: "json" };
 import { tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
 import type { Page } from "../router.ts";
 import { organism } from "../ui/organism.ts";
 import { slider } from "../ui/slider.ts";
 
-/** Stand-in profile for the landing figure. */
-const DEMO = [23, 78, 88, 52, 41, 81, 30, 47];
+const DEMO: readonly number[] = profile.values;
 
 export const home: Page = (root) => {
   const t = tr();

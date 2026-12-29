@@ -3,7 +3,7 @@ import { h } from "../lib/dom.ts";
 import { allZones, browserZone } from "../parse/localtime.ts";
 import type { WorkerReply, WorkerRequest } from "../parse/messages.ts";
 import { CATEGORIES, readScreenTime } from "../parse/screen.ts";
-import type { Page } from "../router.ts";
+import { go, type Page } from "../router.ts";
 import { patch, state } from "../state.ts";
 
 const EXPORT_HELP = "https://support.spotify.com/article/understanding-your-data/";
@@ -48,6 +48,8 @@ function screenForm(): HTMLElement {
 }
 
 export const evidence: Page = (root) => {
+  // The self-assessment only means something if it comes before the data.
+  if (!state().self) return go("/self", true);
   const t = tr().evidence;
   const status = h("div", { class: "status", role: "status" });
   const next = h("a", { class: "button", href: "/report" }, t.next);

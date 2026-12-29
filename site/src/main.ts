@@ -7,6 +7,8 @@ import { initLang, lang, setLang, tr } from "./i18n/index.ts";
 import { h } from "./lib/dom.ts";
 import { evidence } from "./pages/evidence.ts";
 import { home } from "./pages/home.ts";
+import { report } from "./pages/report.ts";
+import { self } from "./pages/self.ts";
 import { render, route, startRouter } from "./router.ts";
 
 const REPO = "https://github.com/sharkkyyy10/ego-death";
@@ -57,6 +59,8 @@ function chrome(): void {
 }
 
 route("/", home);
+route("/self", self);
 route("/evidence", evidence);
+route("/report", report);
 document.body.append(skip, header, main, footer);
 startRouter(main, chrome);

@@ -12,7 +12,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run e2e",
-    "demo": "node scripts/demo.ts"
+    "demo": "node scripts/demo.ts",
+    "calibrate": "node scripts/calibrate.ts"
   },
   "dependencies": {
     "@fontsource/big-shoulders-display": "^6.0.1",
