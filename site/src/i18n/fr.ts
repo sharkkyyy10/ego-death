@@ -156,5 +156,34 @@ export const fr: Dict = {
     points: "points",
     redo: "Changer mes réponses",
     swap: "Utiliser un autre historique",
+    card: "Créer ma carte",
+  },
+  card: {
+    h1: "Votre carte",
+    tiers: { common: "Commune", rare: "Rare", epic: "Épique", legendary: "Légendaire", mythic: "Mythique" },
+    unrated: "Non classée",
+    rarityTitle: "Rareté",
+    rarityLead: (digits) =>
+      `Vos traits, arrondis sur dix niveaux, donnent ${digits}. Vérifier la rareté envoie ces 8 chiffres et n'enregistre rien.`,
+    check: "Vérifier la rareté",
+    oneIn: (n) => `Environ 1 sur ${n}`,
+    crowd: (n, total) => (total < 2 ? `D'après ${n} participant.` : `D'après ${n} participants.`),
+    tooFew: (min) =>
+      `C'est trop peu pour classer une carte. Sans personne à qui se comparer, toutes partent de 1 sur 100 000 000. Les gemmes apparaissent à partir de ${min} participants.`,
+    odds: "Le calcul suppose que les huit traits n'ont aucun lien entre eux, ce qui est faux. Il sert à comparer des cartes, pas à compter des gens.",
+    contributeTitle: "Rejoindre la foule",
+    contributeLead:
+      "La rareté devient plus juste à mesure que des gens participent. C'est facultatif et irréversible, car rien ne relie ces chiffres à vous.",
+    consent: (digits) => `Ajouter exactement ces 8 chiffres aux compteurs anonymes : ${digits}`,
+    contribute: "Participer",
+    contributed: "C'est ajouté. Merci d'avoir compté.",
+    demoOnly: "Cette carte appartient à un auditeur inventé. Elle ne peut pas rejoindre la foule.",
+    failures: {
+      limit: "C'est assez pour aujourd'hui depuis ce réseau. Réessayez demain.",
+      gone: "Cela n'existe plus.",
+      offline: "Le serveur est injoignable. Le reste de la page fonctionne quand même.",
+      rejected: "Le serveur a refusé cette demande.",
+    },
+    back: "Retour au rapport",
   },
 };

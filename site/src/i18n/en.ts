@@ -152,6 +152,36 @@ export const en = {
     points: "points",
     redo: "Change my answers",
     swap: "Use another history",
+    card: "Make my card",
+  },
+  card: {
+    h1: "Your card",
+    tiers: { common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary", mythic: "Mythic" },
+    unrated: "Unrated",
+    rarityTitle: "Rarity",
+    rarityLead: (digits: string) =>
+      `Your traits, rounded to ten levels, are ${digits}. Checking rarity sends these 8 digits and stores nothing.`,
+    check: "Check rarity",
+    oneIn: (n: string) => `About 1 in ${n}`,
+    crowd: (n: string, total: number) =>
+      total === 1 ? "Based on 1 contributor." : `Based on ${n} contributors.`,
+    tooFew: (min: number) =>
+      `That is too few to rate a card. With nobody to compare against, every card starts at 1 in 100,000,000. Gems appear at ${min} contributors.`,
+    odds: "The odds treat the eight traits as unrelated, which they are not. Read them as a comparison between cards, not as a head count.",
+    contributeTitle: "Add yourself to the crowd",
+    contributeLead:
+      "Rarity gets more accurate as people contribute. This is optional, and it can't be undone, because nothing links the numbers to you.",
+    consent: (digits: string) => `Add exactly these 8 numbers to the anonymous counters: ${digits}`,
+    contribute: "Contribute",
+    contributed: "Added. Thank you for being counted.",
+    demoOnly: "This card belongs to an invented listener, so it can't join the crowd.",
+    failures: {
+      limit: "That's enough for today from this network. Try again tomorrow.",
+      gone: "That no longer exists.",
+      offline: "The server can't be reached. Everything else on this page still works.",
+      rejected: "The server didn't accept that.",
+    },
+    back: "Back to the report",
   },
 };
 export type Dict = typeof en;

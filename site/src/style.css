@@ -408,6 +408,30 @@ input[type="file"]::file-selector-button {
     grid-template-columns: 1fr 1fr;
   }
 }
+/* Card page */
+.digits {
+  white-space: nowrap;
+}
+.odds {
+  font: 900 var(--f4) / 1.1 var(--display);
+  margin: 0 0 8px;
+}
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: start;
+  margin: 0 0 16px;
+  max-width: 60ch;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--lab);
+}
+
 /* Self-assessment and report */
 .sliders {
   display: grid;

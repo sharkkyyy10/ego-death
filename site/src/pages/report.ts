@@ -94,6 +94,7 @@ export const report: Page = (root) => {
         h("figure", {}, figure.svg, h("figcaption", { class: "note" }, t.report.figure)),
         h("p", { class: "gap-index" }, `${gap.index} `, h("small", {}, t.report.points)),
         h("p", {}, t.report.gapIndex),
+        h("p", { class: "row" }, h("a", { href: "/card", class: "button" }, t.report.card)),
         h(
           "p",
           { class: "row" },

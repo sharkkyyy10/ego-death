@@ -1,0 +1,75 @@
+{
+ "command": "npm run rarity",
+ "cards": 1000,
+ "table": [
+  {
+   "contributors": 0,
+   "serverTiers": {
+    "common": 0,
+    "rare": 0,
+    "epic": 0,
+    "legendary": 0,
+    "mythic": 1000
+   },
+   "cardGems": {
+    "unrated": 1000,
+    "common": 0,
+    "rare": 0,
+    "epic": 0,
+    "legendary": 0,
+    "mythic": 0
+   },
+   "oneIn": {
+    "min": 100000000,
+    "median": 100000000,
+    "max": 100000000
+   }
+  },
+  {
+   "contributors": 100,
+   "serverTiers": {
+    "common": 0,
+    "rare": 0,
+    "epic": 0,
+    "legendary": 0,
+    "mythic": 1000
+   },
+   "cardGems": {
+    "unrated": 0,
+    "common": 467,
+    "rare": 175,
+    "epic": 144,
+    "legendary": 122,
+    "mythic": 92
+   },
+   "oneIn": {
+    "min": 46241846,
+    "median": 102512074,
+    "max": 261256073
+   }
+  },
+  {
+   "contributors": 1000,
+   "serverTiers": {
+    "common": 0,
+    "rare": 0,
+    "epic": 0,
+    "legendary": 0,
+    "mythic": 1000
+   },
+   "cardGems": {
+    "unrated": 0,
+    "common": 586,
+    "rare": 287,
+    "epic": 69,
+    "legendary": 32,
+    "mythic": 26
+   },
+   "oneIn": {
+    "min": 66221978,
+    "median": 96782395,
+    "max": 174278605
+   }
+  }
+ ]
+}

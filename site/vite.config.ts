@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { edgePlugin } from "./dev/edge.ts";
 
 // frame-ancestors is ignored (with a console error) inside a <meta> policy, so the preview server sends it
 // as a real header. The rest of the policy lives in the <meta> tag of index.html.
@@ -8,6 +9,7 @@ const FRAME_HEADERS = {
 };
 
 export default defineConfig({
+  plugins: [edgePlugin()],
   build: { target: "es2022", assetsInlineLimit: 0, sourcemap: false },
   worker: { format: "es" },
   preview: { headers: FRAME_HEADERS },

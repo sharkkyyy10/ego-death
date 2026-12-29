@@ -98,7 +98,7 @@ export const evidence: Page = (root) => {
     ...allZones().map((z) => h("option", { value: z, selected: z === (state().zone ?? browserZone()) }, z)),
   );
   const read = (files: FileList | null | undefined) => {
-    if (files?.length) run({ kind: "files", files: [...files], zone: zone.value });
+    if (files?.length) run({ kind: "files", files: [...files], zone: zone.value, demo: false });
   };
   const input = h("input", {
     type: "file",
@@ -150,7 +150,12 @@ export const evidence: Page = (root) => {
               class: "plain-button",
               onclick: async () => {
                 const blob = await (await fetch(SAMPLE)).blob();
-                run({ kind: "files", files: [new File([blob], "streaming-history-demo.json")], zone: "UTC" });
+                run({
+                  kind: "files",
+                  files: [new File([blob], "streaming-history-demo.json")],
+                  zone: "UTC",
+                  demo: true,
+                });
               },
             },
             t.demo,

@@ -1,3 +1,4 @@
+import type { Rarity } from "./api/client.ts";
 import type { Reading } from "./parse/messages.ts";
 import { NO_SCREEN, type ScreenTime } from "./parse/screen.ts";
 import { traitValues } from "./traits/traits.ts";
@@ -10,10 +11,22 @@ export interface Session {
   screen: ScreenTime;
   zone: string | null;
   reading: Reading | null;
+  /** Last rarity lookup, with the digits it was made for. */
+  rarity: { digits: string; result: Rarity } | null;
+  /** Digits already added to the public counters from this browser. */
+  contributed: string | null;
 }
 
 const KEY = "ego-death:session";
-const fresh = (): Session => ({ version: 1, self: null, screen: NO_SCREEN, zone: null, reading: null });
+const fresh = (): Session => ({
+  version: 1,
+  self: null,
+  screen: NO_SCREEN,
+  zone: null,
+  reading: null,
+  rarity: null,
+  contributed: null,
+});
 
 function load(): Session {
   try {
