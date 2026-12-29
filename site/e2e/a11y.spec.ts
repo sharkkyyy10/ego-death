@@ -32,9 +32,21 @@ test("the whole flow is accessible at phone width, in French too", async ({ page
   await audit(page);
 });
 
+test("deleting everything also removes the card friends could rate", async ({ page }) => {
+  await answer(page);
+  await page.getByRole("button", { name: "Make a link for friends" }).click();
+  const link = await page.getByLabel("Link for your friends").inputValue();
+  await page.goto("/privacy");
+  await page.getByRole("button", { name: "Delete everything stored here" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto(link);
+  await expect(page.getByText("This link has expired")).toBeVisible();
+});
+
 test("deleting stored data empties the browser storage", async ({ page }) => {
   await answer(page);
   await page.goto("/privacy");
   await page.getByRole("button", { name: "Delete everything stored here" }).click();
+  await expect(page).toHaveURL(/\/$/);
   expect(await page.evaluate(() => localStorage.getItem("ego-death:session"))).toBeNull();
 });

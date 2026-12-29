@@ -55,6 +55,7 @@ export const evidence: Page = (root) => {
   const status = h("div", { class: "status", role: "status" });
   const next = h("a", { class: "button", href: "/report" }, t.next);
   let worker: Worker | null = null;
+  let chosen: File[] = [];
 
   const show = () => {
     const r = state().reading;
@@ -95,11 +96,18 @@ export const evidence: Page = (root) => {
 
   const zone = h(
     "select",
-    { id: "zone", onchange: () => patch({ zone: zone.value }) },
+    {
+      id: "zone",
+      onchange: () => {
+        patch({ zone: zone.value });
+        read(chosen);
+      },
+    },
     ...allZones().map((z) => h("option", { value: z, selected: z === (state().zone ?? browserZone()) }, z)),
   );
-  const read = (files: FileList | null | undefined) => {
-    if (files?.length) run({ kind: "files", files: [...files], zone: zone.value, demo: false });
+  const read = (files: Iterable<File> | null | undefined) => {
+    chosen = [...(files ?? chosen)];
+    if (chosen.length) run({ kind: "files", files: chosen, zone: zone.value, demo: false });
   };
   const input = h("input", {
     type: "file",
@@ -150,20 +158,29 @@ export const evidence: Page = (root) => {
               type: "button",
               class: "plain-button",
               onclick: async () => {
-                const blob = await (await fetch(SAMPLE)).blob();
-                run({
-                  kind: "files",
-                  files: [new File([blob], "streaming-history-demo.json")],
-                  zone: "UTC",
-                  demo: true,
-                });
+                chosen = [];
+                try {
+                  const res = await fetch(SAMPLE);
+                  if (!res.ok) throw new Error(String(res.status));
+                  const file = new File([await res.blob()], "streaming-history-demo.json");
+                  run({ kind: "files", files: [file], zone: "UTC", demo: true });
+                } catch {
+                  status.replaceChildren(h("p", { class: "problem" }, tr().card.failures.offline));
+                }
               },
             },
             t.demo,
           ),
           h(
             "button",
-            { type: "button", class: "plain-button", onclick: () => run({ kind: "demo-two-years" }) },
+            {
+              type: "button",
+              class: "plain-button",
+              onclick: () => {
+                chosen = [];
+                run({ kind: "demo-two-years" });
+              },
+            },
             t.demoTwo,
           ),
         ),

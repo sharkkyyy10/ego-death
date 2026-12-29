@@ -48,7 +48,7 @@ between a score and the habit behind it. *Half-years agree* compares the two hal
 This shows that the formulas measure what they describe, on listeners we made up. It says nothing about real people.
 Source: [results/validation.json](results/validation.json).
 
-**Speed.** <!-- bench -->A 10-year history of 309,075 plays (142 MB of JSON) is parsed in 945 ms and measured in 83 ms: median of 7 runs in Node on an Intel Core i7-11850H @ 2.50GHz. The first page needs 34.3 kB of gzipped JavaScript.<!-- /bench -->
+**Speed.** <!-- bench -->A 10-year history of 309,075 plays (142 MB of JSON) is parsed in 683 ms and measured in 107 ms: median of 7 runs in Node on an Intel Core i7-11850H @ 2.50GHz. The first page needs 34.4 kB of gzipped JavaScript.<!-- /bench -->
 Source: [results/bench.json](results/bench.json).
 
 ## Honest limits

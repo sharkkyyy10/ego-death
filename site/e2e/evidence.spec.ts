@@ -20,6 +20,41 @@ test("a zip upload works and a broken file gets a clear message", async ({ page 
   await expect(page.getByRole("status")).toContainText("bad.json: not a valid JSON file.");
 });
 
+test("changing the time zone measures the chosen file again", async ({ page }) => {
+  await answer(page);
+  const rows = [{ endTime: "2026-01-01 23:30", artistName: "A", trackName: "one", msPlayed: 1000 }];
+  await page.getByLabel("Time zone").selectOption("UTC");
+  await page.locator("#export").setInputFiles({
+    name: "a.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(rows)),
+  });
+  await expect(page.getByRole("status").first()).toContainText("from 1 Jan 2026");
+  await page.getByLabel("Time zone").selectOption("Europe/Paris");
+  await expect(page.getByRole("status").first()).toContainText("from 2 Jan 2026");
+});
+
+test("a failed demo download is reported", async ({ page }) => {
+  await answer(page);
+  await page.route("**/samples/*.json", (r) => r.abort());
+  await page.getByRole("button", { name: "Demo: one year" }).click();
+  await expect(page.getByRole("status").first()).toContainText("can't be reached");
+});
+
+test("the site works when the browser blocks storage", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+  });
+  await answer(page);
+  await page.getByRole("button", { name: "Demo: one year" }).click();
+  await page.getByRole("link", { name: "See my report" }).click();
+  await expect(page.locator(".verdict")).toBeVisible();
+});
+
 test("screen time survives a reload", async ({ page }) => {
   await answer(page);
   await page.getByLabel("Daily average, in hours").fill("5.5");

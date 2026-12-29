@@ -7,7 +7,12 @@ const DICTS: Record<Lang, Dict> = { en, fr };
 let current: Lang = "en";
 
 export function initLang(): void {
-  const saved = localStorage.getItem(KEY);
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {
+    // Storage is blocked: fall back to the browser's language.
+  }
   setLang(
     saved === "en" || saved === "fr" ? saved : navigator.language.startsWith("fr") ? "fr" : "en",
     false,
@@ -17,7 +22,12 @@ export function initLang(): void {
 export function setLang(lang: Lang, remember = true): void {
   current = lang;
   document.documentElement.lang = lang;
-  if (remember) localStorage.setItem(KEY, lang);
+  if (!remember) return;
+  try {
+    localStorage.setItem(KEY, lang);
+  } catch {
+    // Not remembered, but still applied.
+  }
 }
 
 export const lang = (): Lang => current;

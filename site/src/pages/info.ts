@@ -1,8 +1,9 @@
 import validation from "../../../results/validation.json" with { type: "json" };
+import { deleteCard } from "../api/client.ts";
 import { locale, tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
 import { go, type Page } from "../router.ts";
-import { forget } from "../state.ts";
+import { forget, state } from "../state.ts";
 import { TRAITS } from "../traits/traits.ts";
 
 const REPO = "https://github.com/sharkkyyy10/ego-death";
@@ -82,7 +83,10 @@ export const privacy: Page = (root) => {
         {
           type: "button",
           class: "plain-button",
-          onclick: () => {
+          onclick: async () => {
+            // The key to the friends' card is about to be lost, so the card goes first.
+            const { mirror } = state();
+            if (mirror) await deleteCard(mirror.id, mirror.ownerKey);
             forget();
             go("/");
           },

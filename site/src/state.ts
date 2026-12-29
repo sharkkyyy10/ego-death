@@ -67,5 +67,9 @@ export function patch(change: Partial<Session>): void {
 
 export function forget(): void {
   session = fresh();
-  localStorage.removeItem(KEY);
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Blocked storage holds nothing to remove.
+  }
 }

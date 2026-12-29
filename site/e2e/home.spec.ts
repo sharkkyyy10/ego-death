@@ -48,3 +48,20 @@ for (const width of [360, 1280]) {
     expect(extra).toBeLessThanOrEqual(0);
   });
 }
+
+for (const [what, pattern] of [
+  ["the main script", /\/assets\/index-[^/]+\.js$/],
+  ["the card code", /\/assets\/stage-[^/]+\.js$/],
+] as const) {
+  test(`recovers when ${what} is missing right after a deploy`, async ({ page }) => {
+    let failures = 0;
+    await page.route(pattern, (route) =>
+      failures++ < 2
+        ? route.fulfill({ contentType: "text/html", body: "<!doctype html>" })
+        : route.continue(),
+    );
+    await page.goto("/vs#a=09844835&b=90145275");
+    await expect(page.locator(".stage canvas")).toHaveCount(2, { timeout: 15_000 });
+    expect(failures).toBeGreaterThan(2);
+  });
+}

@@ -13,8 +13,8 @@
  },
  "runs": 7,
  "medianMs": {
-  "parse": 945,
-  "measure": 83
+  "parse": 683,
+  "measure": 107
  },
- "initialJsKilobytesGzip": 34.3
+ "initialJsKilobytesGzip": 34.4
 }
