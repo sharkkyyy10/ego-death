@@ -413,6 +413,55 @@ input[type="file"]::file-selector-button {
   display: grid;
   gap: 32px;
 }
+/* The lab sheet: ruled border, stamped seal */
+.sheet {
+  position: relative;
+  border: 1px solid #6d6c7c;
+  padding: 0 24px 24px;
+  margin: 0 0 56px;
+}
+.sheet-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  justify-content: space-between;
+  max-width: none;
+  margin: 0 -24px 32px;
+  padding: 8px 24px;
+  border-bottom: 1px solid #6d6c7c;
+  font-size: var(--f-1);
+}
+.headline {
+  font-size: clamp(var(--f4), 5.6vw, 4.768rem);
+  max-width: 16ch;
+}
+.sheet .lead {
+  max-width: 56ch;
+}
+.verdict {
+  font-weight: 700;
+  color: var(--lab);
+  margin: 0;
+}
+.seal {
+  display: block;
+  width: 136px;
+  margin: 24px 0 0;
+  rotate: -11deg;
+}
+.seal circle {
+  fill: none;
+  stroke: var(--lab);
+  stroke-width: 2;
+}
+.seal-ring {
+  fill: var(--lab);
+  font: 700 9px var(--mono);
+}
+.seal-word {
+  fill: var(--lab);
+  font: 900 21px var(--display);
+}
 .sticky {
   align-self: start;
 }
@@ -438,6 +487,11 @@ input[type="file"]::file-selector-button {
   max-width: none;
   font-size: var(--f-1);
 }
+.bars .remark {
+  display: block;
+  font-size: var(--f0);
+  max-width: 60ch;
+}
 .bars dd b {
   text-align: right;
   font-size: var(--f0);
@@ -459,10 +513,23 @@ input[type="file"]::file-selector-button {
 }
 .gap-index {
   font: 900 var(--f5) / 1 var(--display);
-  margin: 0;
+  margin: 24px 0 0;
 }
 .gap-index small {
   font: 400 var(--f0) / 1.5 var(--mono);
+}
+@media (min-width: 720px) {
+  .seal {
+    position: absolute;
+    right: 32px;
+    bottom: 24px;
+    width: 168px;
+    margin: 0;
+  }
+  .sheet .lead,
+  .verdict {
+    padding-right: 200px;
+  }
 }
 @media (min-width: 960px) {
   .sticky {
@@ -473,7 +540,7 @@ input[type="file"]::file-selector-button {
     grid-template-columns: 180px 1fr;
   }
   .bars dt {
-    grid-row: span 2;
+    grid-row: span 3;
   }
   .bars dd {
     grid-column: 2;

@@ -16,3 +16,15 @@ test("data stays locked until the self-assessment is done", async ({ page }) => 
   await page.goto("/evidence");
   await expect(page).toHaveURL(/\/self$/);
 });
+
+test("every report carries the satire seal and a specimen number, in both languages", async ({ page }) => {
+  await answer(page, { 0: 90 });
+  await loadDemo(page);
+  await expect(page.getByRole("img", { name: "Seal: satire, not science" })).toBeVisible();
+  await expect(page.locator(".sheet-top")).toContainText(/Specimen \d{4}-\d{4}/);
+  await expect(page.locator(".remark")).toHaveCount(8);
+  await expect(page.locator(".verdict")).toHaveText(/^Diagnosis: /);
+  await page.getByRole("button", { name: "Français" }).click();
+  await expect(page.locator(".verdict")).toHaveText(/^Diagnostic\u00a0: /);
+  await expect(page.getByRole("img", { name: "Sceau : satire, pas de la science" })).toBeVisible();
+});

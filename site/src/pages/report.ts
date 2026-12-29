@@ -1,9 +1,12 @@
-import { locale, tr } from "../i18n/index.ts";
+import { lang, locale, tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
+import { comment, details, verdict } from "../phrases/phrases.ts";
 import { go, type Page } from "../router.ts";
 import { dataValues, state } from "../state.ts";
 import { gapBetween } from "../traits/gap.ts";
+import { buckets } from "../traits/traits.ts";
 import { organism } from "../ui/organism.ts";
+import { seal } from "../ui/seal.ts";
 
 function bar(label: string, value: number, isData: boolean): HTMLElement {
   return h(
@@ -30,8 +33,28 @@ export const report: Page = (root) => {
   const date = (ms: number) =>
     new Date(ms).toLocaleDateString(locale(), { dateStyle: "medium", timeZone: reading.zone });
 
+  const { screen } = state();
+  const known = details(year.facts, year.metrics.listenHoursPerDay + (screen.hours ?? 0), lang());
+  const remarks = t.traits.map((_, i) => comment(i, self[i], data[i], known, lang(), i === w));
+  const digits = buckets(data).join("");
+  const apps = screen.categories.map((c) => t.evidence.categories[c]).join(", ");
+
   root.append(
-    h("h1", { class: "headline" }, headline),
+    h(
+      "header",
+      { class: "sheet" },
+      h(
+        "p",
+        { class: "sheet-top" },
+        h("span", {}, t.report.lab),
+        h("span", {}, t.report.specimen(`${digits.slice(0, 4)}-${digits.slice(4)}`)),
+        h("span", {}, `${date(year.from)} – ${date(year.to)}`),
+      ),
+      h("h1", { class: "headline" }, headline),
+      h("p", { class: "lead" }, comment(w, self[w], data[w], known, lang())),
+      h("p", { class: "verdict" }, verdict(w, gap.index, data[w], lang())),
+      seal(),
+    ),
     h(
       "div",
       { class: "columns" },
@@ -49,9 +72,12 @@ export const report: Page = (root) => {
               h("dt", {}, name),
               bar(t.report.said, self[i], false),
               bar(t.report.data, data[i], true),
+              h("dd", { class: "remark" }, remarks[i]),
             ),
           ),
         ),
+        screen.pickups === null ? null : h("p", {}, t.report.pickups(screen.pickups)),
+        apps ? h("p", {}, t.report.apps(apps)) : null,
         h("p", { class: "note" }, t.report.axis),
         h(
           "p",

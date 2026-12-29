@@ -132,7 +132,12 @@ export const en = {
     figure: "Your shape, as you see it",
     next: "Lock in my answers",
   },
+  seal: { word: "SATIRE", ring: "EGO-DEATH LABORATORY · NOT SCIENCE · ", label: "Seal: satire, not science" },
   report: {
+    lab: "Lab report",
+    specimen: (id: string) => `Specimen ${id}`,
+    pickups: (n: number) => `Phone picked up ${n} times a day, by your own count.`,
+    apps: (names: string) => `Top of your screen-time list: ${names}.`,
     said: "You",
     data: "Your data",
     headline: (trait: string, self: number, data: number) =>

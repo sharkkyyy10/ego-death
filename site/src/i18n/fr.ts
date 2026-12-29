@@ -134,7 +134,16 @@ export const fr: Dict = {
     figure: "Votre forme, telle que vous la voyez",
     next: "Valider mes réponses",
   },
+  seal: {
+    word: "SATIRE",
+    ring: "LABORATOIRE EGO-DEATH · PAS DE LA SCIENCE · ",
+    label: "Sceau : satire, pas de la science",
+  },
   report: {
+    lab: "Rapport de laboratoire",
+    specimen: (id) => `Spécimen ${id}`,
+    pickups: (n) => `Téléphone pris en main ${n} fois par jour, selon vous.`,
+    apps: (names) => `En tête de votre temps d'écran : ${names}.`,
     said: "Vous",
     data: "Vos données",
     headline: (trait, self, data) => `Vous vous donnez ${self} en ${trait}. Vos données disent ${data}.`,

@@ -101,6 +101,9 @@ export interface SynthOptions {
 export function synthesise(opts: SynthOptions): History {
   const rng = new Rng(opts.seed);
   const out = new HistoryBuilder();
+  // Ids in `out` per invented artist and track, so that names are only built once.
+  const artistIds: number[] = [];
+  const trackIds: number[] = [];
   const known: number[] = [];
   let discovered = 0;
   const discover = () => {
@@ -143,7 +146,10 @@ export function synthesise(opts: SynthOptions): History {
         const length = 150_000 + ((a * 7919 + t * 104_729) % 130) * 1000;
         const skipped = rng.next() < habits.skip;
         const ms = skipped ? Math.round(rng.range(1500, length * (rng.next() < 0.75 ? 0.18 : 0.8))) : length;
-        out.add(at + ms, ms, artistName(a), trackName(a, t), skipped ? 1 : 0);
+        artistIds[a] ??= out.artistId(artistName(a));
+        const slot = a * TRACKS_PER_ARTIST + t;
+        trackIds[slot] ??= out.trackId(artistIds[a], trackName(a, t));
+        out.push(at + ms, ms, artistIds[a], trackIds[slot], skipped ? 1 : 0);
         recent.push({ at, a, t });
       }
       if (head > 4096) {

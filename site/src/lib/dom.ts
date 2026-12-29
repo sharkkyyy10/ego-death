@@ -1,13 +1,19 @@
 type Child = Node | string | null | undefined | false;
 type Attrs = Record<string, string | number | boolean | null | undefined | ((e: Event) => void)>;
 
+/** French keeps a space before some punctuation; make it unbreakable so the mark never starts a line. */
+function typeset(text: string): string {
+  if (document.documentElement.lang !== "fr") return text;
+  return text.replace(/ ([%:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+}
+
 function apply(el: Element, attrs: Attrs, children: Child[]): void {
   for (const [key, value] of Object.entries(attrs)) {
     if (value === null || value === undefined || value === false) continue;
     if (typeof value === "function") el.addEventListener(key.slice(2), value);
     else el.setAttribute(key, value === true ? "" : String(value));
   }
-  for (const child of children) if (child) el.append(child);
+  for (const child of children) if (child) el.append(typeof child === "string" ? typeset(child) : child);
 }
 
 /** Creates an HTML element. `on*` attributes are listeners; text always goes in as text, never as markup. */

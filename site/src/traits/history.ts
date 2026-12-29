@@ -38,6 +38,31 @@ export class HistoryBuilder {
   }
 
   add(end: number, ms: number, artistName: string, trackName: string, skipped: -1 | 0 | 1): void {
+    const a = this.artistId(artistName);
+    this.push(end, ms, a, this.trackId(a, trackName), skipped);
+  }
+
+  artistId(name: string): number {
+    let a = this.artistIds.get(name);
+    if (a === undefined) {
+      a = this.artists.push(name) - 1;
+      this.artistIds.set(name, a);
+    }
+    return a;
+  }
+
+  trackId(artist: number, name: string): number {
+    const key = `${artist}\u0000${name}`;
+    let t = this.trackIds.get(key);
+    if (t === undefined) {
+      t = this.tracks.push(name) - 1;
+      this.trackIds.set(key, t);
+    }
+    return t;
+  }
+
+  /** Adds a play whose artist and track are already known by id. */
+  push(end: number, ms: number, a: number, t: number, skipped: -1 | 0 | 1): void {
     if (this.n === this.cap) {
       this.cap *= 2;
       this.end = grow(this.end, new Float64Array(this.cap));
@@ -45,17 +70,6 @@ export class HistoryBuilder {
       this.artist = grow(this.artist, new Uint32Array(this.cap));
       this.track = grow(this.track, new Uint32Array(this.cap));
       this.skipped = grow(this.skipped, new Int8Array(this.cap));
-    }
-    let a = this.artistIds.get(artistName);
-    if (a === undefined) {
-      a = this.artists.push(artistName) - 1;
-      this.artistIds.set(artistName, a);
-    }
-    const key = `${a}\u0000${trackName}`;
-    let t = this.trackIds.get(key);
-    if (t === undefined) {
-      t = this.tracks.push(trackName) - 1;
-      this.trackIds.set(key, t);
     }
     const i = this.n++;
     this.end[i] = end;
