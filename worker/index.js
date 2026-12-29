@@ -69,9 +69,13 @@ async function cards(request, db, url) {
     const raterHash = await sha256hex(`${ip}|${id}|rater`);
     const seen = await db.prepare("SELECT 1 AS ok FROM card_raters WHERE card_id = ?1 AND rater_hash = ?2").bind(id, raterHash).first();
     if (seen) return bad("you already rated this card", 409);
-    const sums = JSON.parse(card.sums).map((s, i) => s + r[i]);
     await db.batch([
-      db.prepare("UPDATE cards SET n = n + 1, sums = ?1 WHERE id = ?2").bind(JSON.stringify(sums), id),
+      // Added inside the statement: ratings that arrive together must not overwrite each other.
+      db
+        .prepare(
+          "UPDATE cards SET n = n + 1, sums = (SELECT json_group_array(e.value + json_extract(?1, '$[' || e.key || ']')) FROM json_each(cards.sums) AS e) WHERE id = ?2",
+        )
+        .bind(JSON.stringify(r), id),
       db.prepare("INSERT INTO card_raters (card_id, rater_hash) VALUES (?1, ?2)").bind(id, raterHash),
     ]);
     return json({ ok: true, n: card.n + 1 }, 201);

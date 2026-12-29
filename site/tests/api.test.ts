@@ -97,3 +97,24 @@ describe("client", () => {
     expect(await fetchRarity(A)).toEqual({ ok: false, reason: "offline" });
   });
 });
+
+describe("simultaneous friend ratings", () => {
+  it("all count, even when they arrive at the same moment", async () => {
+    const { id, ownerKey } = await (await edge.fetch("/api/cards", { method: "POST", ip: "owner" })).json();
+    const ratings = [88, 85, 30, 20, 50, 75, 72, 95];
+    const replies = await Promise.all(
+      Array.from({ length: 12 }, (_, i) =>
+        edge.fetch(`/api/cards/${id}/ratings`, {
+          method: "POST",
+          body: JSON.stringify({ ratings }),
+          ip: `friend-${i}`,
+        }),
+      ),
+    );
+    expect(replies.map((r) => r.status)).toEqual(new Array(12).fill(201));
+    const card = await (
+      await edge.fetch(`/api/cards/${id}`, { headers: { "x-owner-key": ownerKey } })
+    ).json();
+    expect(card).toMatchObject({ n: 12, means: ratings });
+  });
+});
