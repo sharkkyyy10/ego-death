@@ -5,6 +5,8 @@ import { ART, H, W } from "./shader.ts";
 export interface CardData {
   /** Trait values, 0 to 100. */
   values: number[];
+  /** Printed instead of the values when only coarser numbers are known. */
+  numbers?: readonly number[];
   labels: readonly string[];
   title: string;
   specimen: string;
@@ -95,7 +97,7 @@ export function drawFace(canvas: HTMLCanvasElement, d: CardData): void {
     c.fillText(d.labels[i], x, y);
     c.textAlign = "right";
     c.font = `700 19px ${MONO}`;
-    c.fillText(String(Math.round(value)), x + column, y);
+    c.fillText(String(d.numbers?.[i] ?? Math.round(value)), x + column, y);
     c.fillStyle = "#2B2B36";
     c.fillRect(x, y + 9, column, 6);
     c.fillStyle = "#B8F35A";

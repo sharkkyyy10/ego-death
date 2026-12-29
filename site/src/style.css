@@ -84,6 +84,11 @@ section {
 .lead {
   font-size: var(--f1);
   max-width: 34ch;
+  margin-bottom: 40px;
+}
+.hero .lead,
+.sheet .lead {
+  margin-bottom: 16px;
 }
 .note,
 .slider-ends,
@@ -447,6 +452,63 @@ input[type="checkbox"] {
   height: 24px;
   margin: 0;
   accent-color: var(--lab);
+}
+
+/* Battles, tables and the information pages */
+.copy {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.copy input {
+  flex: 1 1 200px;
+  max-width: none;
+  min-width: 0;
+}
+.duel {
+  margin: 0 0 48px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 80ch;
+  margin: 0 0 24px;
+}
+caption {
+  text-align: left;
+  padding: 0 0 8px;
+}
+th,
+td {
+  text-align: left;
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+td.win {
+  color: var(--lab);
+  font-weight: 700;
+}
+.formulas > div {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.formulas dt {
+  font: 700 var(--f1) / 1.2 var(--display);
+  margin: 0 0 4px;
+}
+.formulas dd {
+  margin: 0;
+}
+@media (min-width: 720px) {
+  .duel {
+    grid-template-columns: 1fr 1fr;
+  }
+  .formulas > div {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+  }
 }
 
 /* Self-assessment and report */

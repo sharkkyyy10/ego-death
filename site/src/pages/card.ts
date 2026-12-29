@@ -7,6 +7,7 @@ import type { Reading } from "../parse/messages.ts";
 import { go, type Page } from "../router.ts";
 import { dataValues, state } from "../state.ts";
 import { buckets } from "../traits/traits.ts";
+import { challengePanel } from "./challenge.ts";
 import { knownGem, rarityPanel } from "./rarity.ts";
 
 /** "Dec 2025 – Nov 2026" for one of the measured years. */
@@ -108,6 +109,7 @@ export const card: Page = (root) => {
         "div",
         {},
         rarityPanel(levels, () => stage?.update(current())),
+        challengePanel(levels),
         h("p", {}, h("a", { href: "/report" }, t.back)),
       ),
     ),

@@ -10,8 +10,10 @@ import { h } from "./lib/dom.ts";
 import { card } from "./pages/card.ts";
 import { evidence } from "./pages/evidence.ts";
 import { home } from "./pages/home.ts";
+import { how, limits, privacy } from "./pages/info.ts";
 import { report } from "./pages/report.ts";
 import { self } from "./pages/self.ts";
+import { vs } from "./pages/vs.ts";
 import { render, route, startRouter } from "./router.ts";
 
 const REPO = "https://github.com/sharkkyyy10/ego-death";
@@ -66,6 +68,10 @@ route("/self", self);
 route("/evidence", evidence);
 route("/report", report);
 route("/card", card);
+route("/vs", vs);
+route("/how", how);
+route("/limits", limits);
+route("/privacy", privacy);
 document.body.append(skip, header, main, footer);
 startRouter(main, chrome);
 

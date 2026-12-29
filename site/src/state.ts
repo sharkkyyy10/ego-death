@@ -15,6 +15,8 @@ export interface Session {
   rarity: { digits: string; result: Rarity } | null;
   /** Digits already added to the public counters from this browser. */
   contributed: string | null;
+  /** Digits of a challenger whose link was opened before this visitor had a card. */
+  rival: string | null;
 }
 
 const KEY = "ego-death:session";
@@ -26,6 +28,7 @@ const fresh = (): Session => ({
   reading: null,
   rarity: null,
   contributed: null,
+  rival: null,
 });
 
 function load(): Session {
