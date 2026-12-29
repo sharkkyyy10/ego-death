@@ -43,7 +43,8 @@ screen time.
 `npm run calibrate` (in `site/`) rebuilds the curves and writes `results/validation.json`, which reports:
 
 - `recovery`: rank correlation between each trait and the hidden habit it should reflect.
-- `halfYearAgreement`: rank correlation between the first and second half of the same year.
+- `halfYearAgreement`: rank correlation between the first and second half of the same year (Always On without screen time,
+  which is a single number per listener).
 - `correlations`: rank correlation between every pair of traits.
 
 ## Buckets

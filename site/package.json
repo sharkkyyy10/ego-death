@@ -14,7 +14,10 @@
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run e2e",
     "demo": "node scripts/demo.ts",
     "calibrate": "node scripts/calibrate.ts",
-    "rarity": "node scripts/rarity.ts"
+    "rarity": "node scripts/rarity.ts",
+    "bench": "node scripts/bench.ts",
+    "media": "node scripts/media.ts",
+    "readme": "node scripts/readme.ts"
   },
   "dependencies": {
     "@fontsource/big-shoulders-display": "^6.0.1",
