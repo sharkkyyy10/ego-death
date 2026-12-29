@@ -200,6 +200,7 @@ export const en = {
       gone: "That no longer exists.",
       offline: "The server can't be reached. Everything else on this page still works.",
       rejected: "The server didn't accept that.",
+      conflict: "That was already done.",
     },
     back: "Back to the report",
   },
@@ -311,14 +312,72 @@ export const en = {
         "The same eight digits, after you tick the box that shows them. They increase eight counters and a total. No row is kept per person, so a contribution can't be found or removed later. A hash of your IP address and the date limits contributions to five a day. It is deleted when someone contributes on a later day.",
       ],
       [
+        "When you ask friends",
+        "A request for a new card. The server keeps its number, a hash of your owner key, how many friends answered and the sum of their scores. A hash of your IP address and the date limits new cards to ten a day; it is deleted when someone contributes on a later day. The card stops working after 30 days, and is erased the next time anyone makes one. You can delete it at any time.",
+      ],
+      [
+        "When you rate a friend",
+        "Your eight scores, which are added to the card's sums. A hash of your IP address and the card number is kept as long as the card, so that nobody answers twice. After the third answer, each new one shifts the averages slightly, so an owner who watches closely could estimate it.",
+      ],
+      [
         "When you open or share a battle",
         "Nothing. The digits are in the part of the link after the #, which browsers don't send.",
       ],
     ],
     hashTitle: "About those hashes",
     hash: [
-      "A hash hides an IP address from a casual look, but it isn't perfect anonymity: someone with the database could try every possible address until one matched. That is why the hashes are short-lived and stored apart from the digits.",
+      "A hash hides an IP address from a casual look, but it isn't perfect anonymity: someone with the database could try every possible address until one matched. That is why the hashes expire and are stored apart from the digits.",
     ],
+  },
+  friends: {
+    title: "Ask your friends",
+    lead: "Send a link to people who know you. They rate you on the same eight traits, without an account. You see the averages once three of them have answered.",
+    create: "Make a link for friends",
+    link: "Link for your friends",
+    waiting: (n: number, min: number) =>
+      n === 0
+        ? `No answers yet. The averages appear at ${min}.`
+        : `${n} of ${min} answers. The averages appear at ${min}.`,
+    revealed: (n: number) => `${n} friends have answered.`,
+    expires: (date: string) => `The link works until ${date}.`,
+    remove: "Delete it and all answers now",
+    expired: "Your link for friends has expired or was deleted. You can make a new one.",
+    friends: "Friends",
+    data: "Data",
+    chartTitle: "Three mirrors",
+    chartLead:
+      "Each triangle is one trait, with a corner for you, your friends and your data. The higher the score, the further out the corner. An even triangle means agreement.",
+    scale:
+      "Scores from 0 to 100. You and your friends give opinions; the data is a position among simulated listeners. Within 15 points counts as agreement.",
+    labels: { consensus: "Consensus", blindSpot: "Blind spot", mask: "Mask", myth: "Shared myth" },
+    headlines: {
+      consensus: (_trait: string) => "Your three mirrors agree. Suspicious.",
+      blindSpot: (trait: string) => `${trait}: your friends and your data agree. You don't.`,
+      mask: (trait: string) => `${trait}: you and your data agree. Your friends missed it.`,
+      myth: (trait: string) => `${trait}: you and your friends agree. Your data disagrees with all of you.`,
+    },
+  },
+  rate: {
+    h1: "How well do you know them?",
+    lead: "Someone who sent you this link wants an honest answer. 50 means about average.",
+    questions: [
+      "They keep finding artists nobody has heard of.",
+      "They stick with their favourite artists.",
+      "They listen to music after midnight.",
+      "They skip songs.",
+      "They listen at the same times every day.",
+      "They play the same song again and again.",
+      "They listen to many different artists.",
+      "They're always listening to something or on their phone.",
+    ],
+    privacy:
+      "Your eight numbers are added to a running total and not stored on their own. Your friend sees averages, and only after three people have answered. A hash of your IP address makes sure everyone answers once.",
+    send: "Send my answers",
+    thanks: "Thank you. Your friend will see the average, not your answers.",
+    already: "Someone on this network has already rated this card, or it is full.",
+    full: "This card has all the ratings it can take.",
+    missing: "This link has expired, or part of it is missing. Ask your friend for a new one.",
+    own: "Try it on myself",
   },
 };
 export type Dict = typeof en;

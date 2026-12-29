@@ -5,6 +5,7 @@ import type { WorkerReply, WorkerRequest } from "../parse/messages.ts";
 import { CATEGORIES, readScreenTime } from "../parse/screen.ts";
 import { go, type Page } from "../router.ts";
 import { patch, state } from "../state.ts";
+import { friendsPanel } from "./mirror.ts";
 
 const EXPORT_HELP = "https://support.spotify.com/article/understanding-your-data/";
 const PRIVACY_PAGE = "https://www.spotify.com/account/privacy/";
@@ -187,6 +188,12 @@ export const evidence: Page = (root) => {
       ),
     ),
   );
+  // Exports take days to arrive, and friends can answer in the meantime.
+  const friends = friendsPanel(() => {});
+  root.append(friends.element);
   show();
-  return () => worker?.terminate();
+  return () => {
+    worker?.terminate();
+    friends.stop();
+  };
 };

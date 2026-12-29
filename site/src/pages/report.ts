@@ -1,12 +1,15 @@
 import { lang, locale, tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
+import { compare } from "../mirror/labels.ts";
+import { mirrorLine } from "../phrases/mirror.ts";
 import { comment, details, verdict } from "../phrases/phrases.ts";
-import { go, type Page } from "../router.ts";
+import { go, type Page, render } from "../router.ts";
 import { dataValues, state } from "../state.ts";
 import { gapBetween } from "../traits/gap.ts";
 import { buckets } from "../traits/traits.ts";
 import { organism } from "../ui/organism.ts";
 import { seal } from "../ui/seal.ts";
+import { friendsPanel, triangles } from "./mirror.ts";
 
 function bar(label: string, value: number, isData: boolean): HTMLElement {
   return h(
@@ -27,9 +30,16 @@ export const report: Page = (root) => {
   const year = reading.years[reading.years.length - 1];
   const gap = gapBetween(self, data);
   const w = gap.widest;
-  const headline = t.report.headline(t.traits[w], self[w], data[w]);
+  const gapLine = t.report.headline(t.traits[w], self[w], data[w]);
+  const means = state().mirror?.means;
+  const mirror = means ? compare(self, means, data) : null;
+  // With three points of view, the headline is the widest disagreement among all of them.
+  const headline = mirror
+    ? t.friends.headlines[mirror.labels[mirror.widest]](t.traits[mirror.widest])
+    : gapLine;
+  const top = mirror ? mirror.widest : w;
   const figure = organism(t.traits);
-  figure.update(self, data, headline);
+  figure.update(self, data, gapLine);
   const date = (ms: number) =>
     new Date(ms).toLocaleDateString(locale(), { dateStyle: "medium", timeZone: reading.zone });
 
@@ -51,8 +61,14 @@ export const report: Page = (root) => {
         h("span", {}, `${date(year.from)} – ${date(year.to)}`),
       ),
       h("h1", { class: "headline" }, headline),
-      h("p", { class: "lead" }, comment(w, self[w], data[w], known, lang())),
-      h("p", { class: "verdict" }, verdict(w, gap.index, data[w], lang())),
+      h(
+        "p",
+        { class: "lead" },
+        mirror
+          ? mirrorLine(mirror.widest, mirror.labels[mirror.widest], mirror.views[mirror.widest], lang())
+          : comment(w, self[w], data[w], known, lang()),
+      ),
+      h("p", { class: "verdict" }, verdict(top, gap.index, data[top], lang())),
       seal(),
     ),
     h(
@@ -104,4 +120,8 @@ export const report: Page = (root) => {
       ),
     ),
   );
+  if (mirror) root.append(triangles(mirror));
+  const friends = friendsPanel(() => render());
+  root.append(friends.element);
+  return friends.stop;
 };

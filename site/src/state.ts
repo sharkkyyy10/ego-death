@@ -1,4 +1,4 @@
-import type { Rarity } from "./api/client.ts";
+import type { NewCard, Rarity } from "./api/client.ts";
 import type { Reading } from "./parse/messages.ts";
 import { NO_SCREEN, type ScreenTime } from "./parse/screen.ts";
 import { traitValues } from "./traits/traits.ts";
@@ -17,6 +17,8 @@ export interface Session {
   contributed: string | null;
   /** Digits of a challenger whose link was opened before this visitor had a card. */
   rival: string | null;
+  /** The card friends can rate, with the averages seen last. */
+  mirror: (NewCard & { n: number; means: number[] | null }) | null;
 }
 
 const KEY = "ego-death:session";
@@ -29,6 +31,7 @@ const fresh = (): Session => ({
   rarity: null,
   contributed: null,
   rival: null,
+  mirror: null,
 });
 
 function load(): Session {

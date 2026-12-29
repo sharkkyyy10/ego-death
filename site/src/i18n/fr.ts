@@ -203,6 +203,7 @@ export const fr: Dict = {
       gone: "Cela n'existe plus.",
       offline: "Le serveur est injoignable. Le reste de la page fonctionne quand même.",
       rejected: "Le serveur a refusé cette demande.",
+      conflict: "C'est déjà fait.",
     },
     back: "Retour au rapport",
   },
@@ -313,13 +314,71 @@ export const fr: Dict = {
         "Les mêmes huit chiffres, une fois cochée la case qui les affiche. Ils augmentent huit compteurs et un total. Aucune ligne n'est gardée par personne : une participation ne peut donc être ni retrouvée ni retirée. Une empreinte de votre adresse IP et de la date limite les participations à cinq par jour. Elle est supprimée quand quelqu'un participe un autre jour.",
       ],
       [
+        "Quand vous demandez à vos amis",
+        "Une demande de nouvelle carte. Le serveur garde son numéro, une empreinte de votre clé de propriétaire, le nombre de réponses et la somme des notes. Une empreinte de votre adresse IP et de la date limite les nouvelles cartes à dix par jour ; elle est supprimée quand quelqu'un participe un autre jour. La carte cesse de fonctionner après 30 jours, et elle est effacée dès que quelqu'un en crée une autre. Vous pouvez la supprimer à tout moment.",
+      ],
+      [
+        "Quand vous notez un ami",
+        "Vos huit notes, qui s'ajoutent aux sommes de la carte. Une empreinte de votre adresse IP et du numéro de la carte est gardée aussi longtemps que la carte, pour que personne ne réponde deux fois. Après la troisième réponse, chaque nouvelle réponse déplace un peu les moyennes : un propriétaire très attentif pourrait donc l'estimer.",
+      ],
+      [
         "Quand vous ouvrez ou partagez un duel",
         "Rien. Les chiffres sont dans la partie du lien après le #, que les navigateurs n'envoient pas.",
       ],
     ],
     hashTitle: "À propos de ces empreintes",
     hash: [
-      "Une empreinte cache une adresse IP au premier regard, mais ce n'est pas un anonymat parfait : quelqu'un qui aurait la base pourrait essayer toutes les adresses possibles jusqu'à trouver la bonne. C'est pourquoi ces empreintes durent peu et sont stockées à part des chiffres.",
+      "Une empreinte cache une adresse IP au premier regard, mais ce n'est pas un anonymat parfait : quelqu'un qui aurait la base pourrait essayer toutes les adresses possibles jusqu'à trouver la bonne. C'est pourquoi ces empreintes expirent et sont stockées à part des chiffres.",
     ],
+  },
+  friends: {
+    title: "Demandez à vos amis",
+    lead: "Envoyez un lien à des gens qui vous connaissent. Ils vous notent sur les huit mêmes traits, sans compte. Vous voyez les moyennes dès que trois d'entre eux ont répondu.",
+    create: "Créer un lien pour mes amis",
+    link: "Lien pour vos amis",
+    waiting: (n, min) =>
+      n === 0
+        ? `Aucune réponse pour l'instant. Les moyennes apparaissent à ${min}.`
+        : `${n} ${n < 2 ? "réponse" : "réponses"} sur ${min}. Les moyennes apparaissent à ${min}.`,
+    revealed: (n) => `${n} amis ont répondu.`,
+    expires: (date) => `Le lien fonctionne jusqu'au ${date}.`,
+    remove: "Le supprimer maintenant avec toutes les réponses",
+    expired: "Votre lien pour les amis a expiré ou a été supprimé. Vous pouvez en créer un autre.",
+    friends: "Amis",
+    data: "Données",
+    chartTitle: "Trois miroirs",
+    chartLead:
+      "Chaque triangle est un trait, avec un sommet pour vous, un pour vos amis et un pour vos données. Plus la note est haute, plus le sommet est loin du centre. Un triangle régulier veut dire que tout le monde est d'accord.",
+    scale:
+      "Notes de 0 à 100. Vous et vos amis donnez un avis ; les données sont une place parmi des auditeurs simulés. Jusqu'à 15 points d'écart, on parle d'accord.",
+    labels: { consensus: "Consensus", blindSpot: "Angle mort", mask: "Masque", myth: "Mythe partagé" },
+    headlines: {
+      consensus: () => "Vos trois miroirs sont d'accord. C'est louche.",
+      blindSpot: (trait) => `${trait} : vos amis et vos données sont d'accord. Pas vous.`,
+      mask: (trait) => `${trait} : vous et vos données êtes d'accord. Vos amis n'ont rien vu.`,
+      myth: (trait) => `${trait} : vous et vos amis êtes d'accord. Vos données vous contredisent tous.`,
+    },
+  },
+  rate: {
+    h1: "Vous pensez bien connaître cette personne ?",
+    lead: "Quelqu'un vous a envoyé ce lien et veut une réponse honnête. 50 veut dire à peu près dans la moyenne.",
+    questions: [
+      "Cette personne découvre sans cesse des artistes que personne ne connaît.",
+      "Elle reste avec ses artistes préférés.",
+      "Elle écoute de la musique après minuit.",
+      "Elle passe les morceaux.",
+      "Elle écoute aux mêmes heures chaque jour.",
+      "Elle rejoue le même morceau encore et encore.",
+      "Elle écoute beaucoup d'artistes différents.",
+      "Elle écoute toujours quelque chose, ou elle est sur son téléphone.",
+    ],
+    privacy:
+      "Vos huit nombres s'ajoutent à un total et ne sont pas enregistrés séparément. Votre ami voit des moyennes, et seulement après trois réponses. Une empreinte de votre adresse IP garantit une réponse par personne.",
+    send: "Envoyer mes réponses",
+    thanks: "Merci. Votre ami verra la moyenne, pas vos réponses.",
+    already: "Quelqu'un a déjà noté cette carte depuis ce réseau, ou elle est complète.",
+    full: "Cette carte a reçu toutes les réponses possibles.",
+    missing: "Ce lien a expiré, ou il en manque une partie. Demandez-en un nouveau à votre ami.",
+    own: "Essayer sur moi",
   },
 };

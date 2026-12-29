@@ -36,6 +36,7 @@ body {
   flex-direction: column;
   color: var(--text);
   font: 400 var(--f0) / 1.5 var(--mono);
+  font-variant-ligatures: none;
 }
 main {
   flex: 1;
@@ -352,6 +353,7 @@ legend {
 input[type="text"],
 select {
   font: 400 var(--f0) / 1.5 var(--mono);
+  font-variant-ligatures: none;
   color: var(--text);
   background: var(--slab);
   border: 1px solid #6d6c7c;
@@ -508,6 +510,77 @@ td.win {
     display: grid;
     grid-template-columns: 240px 1fr;
     gap: 24px;
+  }
+}
+
+/* Friends and the three mirrors */
+.count {
+  font-weight: 700;
+}
+.friends {
+  border-top: 1px solid var(--line);
+  padding-top: 40px;
+}
+.narrow {
+  max-width: 640px;
+}
+.triangles {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 48px 32px;
+}
+.triangles h3 {
+  margin: 0;
+}
+.label {
+  color: var(--dim);
+  margin: 0;
+}
+.label.is-blindSpot,
+.label.is-mask,
+.label.is-myth {
+  color: var(--alert);
+}
+.triangle {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 8px 0;
+}
+.tri-grid {
+  fill: none;
+  stroke: #4a4a58;
+}
+.tri-shape {
+  fill: #b79cff;
+  fill-opacity: 0.35;
+  stroke: #b79cff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.tri-shape.is-consensus {
+  fill: var(--lab);
+  stroke: var(--lab);
+}
+.tri-dot {
+  fill: var(--text);
+}
+.tri-dot.is-odd {
+  fill: var(--alert);
+}
+.tri-label {
+  fill: var(--text);
+  font: 400 11px var(--mono);
+}
+@media (min-width: 560px) {
+  .triangles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 960px) {
+  .triangles {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
