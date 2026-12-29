@@ -203,6 +203,14 @@ export const en = {
       conflict: "That was already done.",
     },
     back: "Back to the report",
+    aging: {
+      title: "Your card ages",
+      lead: "Your history covers more than one year. Each year gets its own card, measured on its own.",
+      slider: "Move through time",
+      play: "Play",
+      changes: "Biggest shifts",
+      from: (a: string, b: string) => `From ${a} to ${b}`,
+    },
   },
   copy: { copy: "Copy", copied: "Copied" },
   challenge: {

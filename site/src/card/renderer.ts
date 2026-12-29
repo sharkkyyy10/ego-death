@@ -9,11 +9,10 @@ import {
   Vector2,
   WebGLRenderer,
 } from "three";
-import { hash32 } from "../lib/rng.ts";
 import { type CardData, drawFace } from "./face.ts";
+import { type Look, look } from "./morph.ts";
 import { fragment, H, vertex, W } from "./shader.ts";
 
-const FOIL = { unrated: 0.55, common: 0.55, rare: 0.7, epic: 0.8, legendary: 0.9, mythic: 1 };
 const FOV = 24;
 const MAX_LEAN = 0.42;
 
@@ -49,7 +48,8 @@ export class CardRenderer {
         blending: NoBlending,
         uniforms: {
           uTraits: { value: new Array<number>(8).fill(50) },
-          uSeed: { value: 0 },
+          uSeeds: { value: new Vector2() },
+          uMix: { value: 0 },
           uFoil: { value: 0.5 },
           uTilt: { value: new Vector2() },
           uFace: { value: this.texture },
@@ -69,18 +69,18 @@ export class CardRenderer {
     this.camera.updateProjectionMatrix();
   }
 
-  /** `seed` feeds the noise; it defaults to a hash of the specimen, so equal specimens get equal art. */
-  setCard(d: CardData, seed = hash32(d.specimen) / 4294967296): void {
-    const u = this.mesh.material.uniforms;
-    u.uTraits.value = d.values;
-    u.uSeed.value = seed;
-    u.uFoil.value = FOIL[d.tier ?? "unrated"];
-    drawFace(this.face, d);
-    this.texture.needsUpdate = true;
+  setCard(d: CardData): void {
+    this.setLook(look(d));
   }
 
-  setFoil(amount: number): void {
-    this.mesh.material.uniforms.uFoil.value = amount;
+  setLook(l: Look): void {
+    const u = this.mesh.material.uniforms;
+    u.uTraits.value = l.data.values;
+    u.uSeeds.value.set(l.seedA, l.seedB);
+    u.uMix.value = l.mix;
+    u.uFoil.value = l.foil;
+    drawFace(this.face, l.data);
+    this.texture.needsUpdate = true;
   }
 
   /** Tilt from -1 to 1 on both axes. */
@@ -90,15 +90,13 @@ export class CardRenderer {
     this.gl.render(this.scene, this.camera);
   }
 
-  /** Hash of the pixels of a fresh frame. */
-  hash(x: number, y: number): string {
+  /** The pixels of a fresh frame. */
+  pixels(x: number, y: number): Uint8Array {
     this.render(x, y);
     const gl = this.gl.getContext();
-    const pixels = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
-    gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-    let a = 0x811c9dc5;
-    for (let i = 0; i < pixels.length; i++) a = Math.imul(a ^ pixels[i], 0x01000193);
-    return (a >>> 0).toString(16).padStart(8, "0");
+    const out = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+    gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, out);
+    return out;
   }
 
   dispose(): void {

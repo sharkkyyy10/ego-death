@@ -1,22 +1,16 @@
 import { faceData } from "../card/describe.ts";
 import type { CardData } from "../card/face.ts";
+import { look } from "../card/morph.ts";
 import type { Stage } from "../card/stage.ts";
-import { locale, tr } from "../i18n/index.ts";
+import { tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
-import type { Reading } from "../parse/messages.ts";
 import { go, type Page } from "../router.ts";
 import { dataValues, state } from "../state.ts";
 import { buckets } from "../traits/traits.ts";
 import { challengePanel } from "./challenge.ts";
+import { evolution, MOONSHOT } from "./evolution.ts";
+import { period } from "./period.ts";
 import { knownGem, rarityPanel } from "./rarity.ts";
-
-/** "Dec 2025 – Nov 2026" for one of the measured years. */
-export function period(reading: Reading, year: number): string {
-  const month = (ms: number) =>
-    new Date(ms).toLocaleDateString(locale(), { month: "short", year: "numeric", timeZone: reading.zone });
-  const { from, to } = reading.years[year];
-  return `${month(from)} – ${month(to)}`;
-}
 
 /** Buttons that render the card into a file. The card code is only downloaded when it is needed. */
 function downloads(current: () => CardData): HTMLElement {
@@ -86,7 +80,7 @@ export const card: Page = (root) => {
     const made = await createStage(d, t.alt(d.title, d.tierLabel), t.noWebgl);
     if (gone) return made.dispose();
     stage = made;
-    stage.update(current());
+    stage.show(look(current()));
     holder.append(made.element);
     if (made.askForTilt) {
       const ask = made.askForTilt;
@@ -108,13 +102,16 @@ export const card: Page = (root) => {
       h(
         "div",
         {},
-        rarityPanel(levels, () => stage?.update(current())),
+        rarityPanel(levels, () => stage?.show(look(current()))),
         challengePanel(levels),
         h("p", {}, h("a", { href: "/report" }, t.back)),
       ),
     ),
   );
+  const aging = MOONSHOT && reading.years.length > 1 ? evolution(reading) : null;
+  if (aging) root.append(aging.element);
   return () => {
+    aging?.stop();
     gone = true;
     stage?.dispose();
   };

@@ -3,8 +3,7 @@ import "@fontsource/big-shoulders-display/latin-700.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-700.css";
 import "./style.css";
-import type { Tier } from "./api/client.ts";
-import { faceData } from "./card/describe.ts";
+import { cardHash, morphHash, morphStep } from "./card/probe.ts";
 import { initLang, lang, setLang, tr } from "./i18n/index.ts";
 import { h } from "./lib/dom.ts";
 import { card } from "./pages/card.ts";
@@ -78,19 +77,4 @@ document.body.append(skip, header, main, footer);
 startRouter(main, chrome);
 
 // Lets tests (and the curious) compare rendered cards by the hash of their pixels.
-Object.assign(window, {
-  egoDeath: {
-    async cardHash(values: number[], tier: Tier | null = null): Promise<string> {
-      const [{ CardRenderer }, { loadCardFonts }] = await Promise.all([
-        import("./card/renderer.ts"),
-        import("./card/face.ts"),
-      ]);
-      await loadCardFonts();
-      const card = new CardRenderer(315, 440, 630);
-      card.setCard(faceData(values, tier, ""));
-      const hash = card.hash(0.3, -0.2);
-      card.dispose();
-      return hash;
-    },
-  },
-});
+Object.assign(window, { egoDeath: { cardHash, morphHash, morphStep } });

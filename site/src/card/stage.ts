@@ -1,12 +1,13 @@
 import { h, motionOff } from "../lib/dom.ts";
 import { REST } from "./export.ts";
 import { type CardData, drawFace, loadCardFonts } from "./face.ts";
+import { type Look, look } from "./morph.ts";
 import { CardRenderer } from "./renderer.ts";
 import { H, W } from "./shader.ts";
 
 export interface Stage {
   element: HTMLElement;
-  update(d: CardData, seed?: number): void;
+  show(l: Look): void;
   dispose(): void;
   /** Set on phones that ask before sharing their orientation. */
   askForTilt: (() => Promise<void>) | null;
@@ -32,7 +33,7 @@ export async function createStage(first: CardData, label: string, noWebgl: strin
     drawFace(flat, first);
     return {
       element: h("div", { class: "stage" }, flat, h("p", { class: "note" }, noWebgl)),
-      update: (d) => drawFace(flat, d),
+      show: (l) => drawFace(flat, l.data),
       dispose: () => {},
       askForTilt: null,
     };
@@ -41,7 +42,7 @@ export async function createStage(first: CardData, label: string, noWebgl: strin
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", label);
   const element = h("div", { class: "stage" }, canvas);
-  card.setCard(first);
+  card.setLook(look(first));
 
   const still = motionOff();
   const at = { ...REST };
@@ -108,8 +109,8 @@ export async function createStage(first: CardData, label: string, noWebgl: strin
 
   return {
     element,
-    update(d, seed) {
-      card.setCard(d, seed);
+    show(l) {
+      card.setLook(l);
       if (still) draw(REST.x, REST.y);
     },
     dispose() {

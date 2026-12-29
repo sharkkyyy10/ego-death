@@ -20,7 +20,8 @@ void main() {
 export const fragment = /* glsl */ `
 precision highp float;
 uniform float uTraits[8];
-uniform float uSeed;
+uniform vec2 uSeeds;
+uniform float uMix;
 uniform float uFoil;
 uniform vec2 uTilt;
 uniform sampler2D uFace;
@@ -29,15 +30,25 @@ varying vec3 vView;
 
 const float TAU = 6.28318530718;
 
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21) + uSeed);
+float hashWith(vec2 p, float seed) {
+  p = fract(p * vec2(123.34, 456.21) + seed);
   p += dot(p, p + 45.32);
   return fract(p.x * p.y);
 }
-float noise(vec2 p) {
+float hash(vec2 p) {
+  return hashWith(p, uSeeds.x);
+}
+float noiseWith(vec2 p, float seed) {
   vec2 i = floor(p), f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+  return mix(
+    mix(hashWith(i, seed), hashWith(i + vec2(1, 0), seed), u.x),
+    mix(hashWith(i + vec2(0, 1), seed), hashWith(i + vec2(1, 1), seed), u.x),
+    u.y
+  );
+}
+float noise(vec2 p) {
+  return mix(noiseWith(p, uSeeds.x), noiseWith(p, uSeeds.y), uMix);
 }
 float fbm(vec2 p) {
   return 0.55 * noise(p) + 0.3 * noise(p * 2.03 + 7.1) + 0.15 * noise(p * 4.1 + 3.7);
@@ -101,7 +112,7 @@ void main() {
   // No branch here: fwidth needs its neighbours to run the same code.
   vec2 q = (p - centre) / ${ART.h / 2 - 12}.0;
   float turn = atan(q.y, q.x) / TAU + 0.25;
-  float wobble = (fbm(q * 3.2 + uSeed * 10.0) - 0.5);
+  float wobble = (fbm(q * 3.2) - 0.5);
   float f = length(q) / radiusAt(turn);
   float width = fwidth(f) + 1e-4;
   vec3 art = vec3(0.027, 0.027, 0.039);

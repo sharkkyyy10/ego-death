@@ -206,6 +206,14 @@ export const fr: Dict = {
       conflict: "C'est déjà fait.",
     },
     back: "Retour au rapport",
+    aging: {
+      title: "Votre carte vieillit",
+      lead: "Votre historique couvre plus d'un an. Chaque année a sa propre carte, mesurée séparément.",
+      slider: "Voyager dans le temps",
+      play: "Lancer",
+      changes: "Plus grands changements",
+      from: (a, b) => `De ${a} à ${b}`,
+    },
   },
   copy: { copy: "Copier", copied: "Copié" },
   challenge: {
