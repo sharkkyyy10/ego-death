@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Ego-Death: self-image, friends and listening data on the same eight traits"
+type: software
+authors:
+  - alias: sharkkyyy10
+repository-code: "https://github.com/sharkkyyy10/ego-death"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-29"
+keywords:
+  - self-perception
+  - listening history
+  - client-side analysis
+  - WebGL
