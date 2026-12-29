@@ -5,6 +5,7 @@ import "@fontsource/jetbrains-mono/latin-700.css";
 import "./style.css";
 import { initLang, lang, setLang, tr } from "./i18n/index.ts";
 import { h } from "./lib/dom.ts";
+import { evidence } from "./pages/evidence.ts";
 import { home } from "./pages/home.ts";
 import { render, route, startRouter } from "./router.ts";
 
@@ -56,5 +57,6 @@ function chrome(): void {
 }
 
 route("/", home);
+route("/evidence", evidence);
 document.body.append(skip, header, main, footer);
 startRouter(main, chrome);

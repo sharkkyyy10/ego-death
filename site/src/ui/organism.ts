@@ -46,7 +46,7 @@ export function organism(traitLabels: readonly string[]): OrganismView {
   const stops = ["#7DE2FF", "#B79CFF", "#FF9AD5", "#FFD48A", "#B8F35A"];
   const svg = s(
     "svg",
-    { viewBox: "-230 -190 460 380", class: "organism", role: "img" },
+    { viewBox: "-282 -190 564 380", class: "organism", role: "img" },
     s(
       "defs",
       {},
@@ -73,15 +73,17 @@ export function organism(traitLabels: readonly string[]): OrganismView {
     ...traitLabels.map((label, k) => {
       const a = (k / 8 - 0.25) * 2 * Math.PI;
       const x = Math.cos(a);
+      // Labels on the horizontal axis have the least room, so theirs may take two lines.
+      const cut = Math.abs(x) > 0.9 ? label.lastIndexOf(" ") : -1;
+      const lines = cut > 0 ? [label.slice(0, cut), label.slice(cut + 1)] : [label];
       return s(
         "text",
         {
           class: "org-label",
-          x: (size + 12) * x,
-          y: (size + 16) * Math.sin(a) + 4,
+          y: (size + 16) * Math.sin(a) + 4 - (lines.length - 1) * 8,
           "text-anchor": Math.abs(x) < 0.1 ? "middle" : x > 0 ? "start" : "end",
         },
-        label,
+        ...lines.map((line, i) => s("tspan", { x: (size + 12) * x, dy: i * 16 }, line)),
       );
     }),
   );

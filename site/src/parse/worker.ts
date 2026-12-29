@@ -1,0 +1,36 @@
+/// <reference lib="webworker" />
+import { demoTwoYears } from "../synth/demo.ts";
+import type { History } from "../traits/history.ts";
+import type { FileReport } from "./export.ts";
+import { readFiles } from "./files.ts";
+import type { WorkerReply, WorkerRequest } from "./messages.ts";
+
+declare const self: DedicatedWorkerGlobalScope;
+
+function reply(history: History, reports: FileReport[], zone: string): WorkerReply {
+  if (history.n === 0) return { ok: false, reports };
+  return {
+    ok: true,
+    reading: {
+      plays: history.n,
+      artists: history.artists.length,
+      from: history.end[0],
+      to: history.end[history.n - 1],
+      zone,
+      reports,
+    },
+  };
+}
+
+self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
+  const request = e.data;
+  if (request.kind === "demo-two-years") {
+    self.postMessage(reply(demoTwoYears(), [], "UTC"));
+    return;
+  }
+  const files = await Promise.all(
+    request.files.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })),
+  );
+  const { history, reports } = readFiles(files);
+  self.postMessage(reply(history, reports, request.zone));
+};

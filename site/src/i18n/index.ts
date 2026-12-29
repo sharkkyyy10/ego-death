@@ -22,3 +22,6 @@ export function setLang(lang: Lang, remember = true): void {
 
 export const lang = (): Lang => current;
 export const tr = (): Dict => DICTS[current];
+
+/** Locale for dates and numbers: the browser's regional variant when it speaks the chosen language. */
+export const locale = (): string => (navigator.language.startsWith(current) ? navigator.language : current);
