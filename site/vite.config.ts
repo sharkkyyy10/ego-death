@@ -10,7 +10,7 @@ const FRAME_HEADERS = {
 
 export default defineConfig({
   plugins: [edgePlugin()],
-  build: { target: "es2022", assetsInlineLimit: 0, sourcemap: false },
+  build: { target: "es2022", assetsInlineLimit: 0, sourcemap: false, chunkSizeWarningLimit: 600 },
   worker: { format: "es" },
   preview: { headers: FRAME_HEADERS },
 });

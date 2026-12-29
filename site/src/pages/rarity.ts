@@ -14,7 +14,7 @@ export function knownGem(digits: string): Tier | null {
 export function rarityPanel(levels: readonly number[], onChange: () => void): HTMLElement {
   const t = tr().card;
   const digits = levels.join("");
-  const spaced = levels.join(" ");
+  const spaced = levels.join("\u00a0");
   const result = h("div", { role: "status" });
   const joined = h("div", { role: "status" });
 

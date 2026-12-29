@@ -36,11 +36,14 @@ test.describe("opting in", () => {
     await answer(page);
     await upload(page);
     const label = page.getByRole("checkbox");
-    const shown = (await page.locator("label.check").innerText()).match(/\d(?: \d){7}/)?.[0];
+    const shown = (await page.locator("label.check").innerText()).match(/\d(?:\s\d){7}/)?.[0];
     await label.check();
     const request = page.waitForRequest((r) => r.method() === "POST");
     await page.getByRole("button", { name: "Contribute" }).click();
-    expect((await request).postDataJSON()).toEqual({ consent: true, buckets: shown?.split(" ").map(Number) });
+    expect((await request).postDataJSON()).toEqual({
+      consent: true,
+      buckets: shown?.split(/\s/).map(Number),
+    });
     await expect(page.getByText("Added. Thank you for being counted.")).toBeVisible();
   });
 });
