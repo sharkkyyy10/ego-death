@@ -424,7 +424,7 @@ export const fr: Dict = {
       ],
       [
         "Quand vous notez un ami",
-        "Vos huit notes, qui s'ajoutent aux sommes de la carte. Une empreinte de votre adresse IP, avec le numéro de la carte pour clé, est gardée aussi longtemps que la carte, pour que personne ne réponde deux fois. Les moyennes que voit votre ami ne changent que toutes les trois réponses : vos notes sont donc toujours mêlées à celles d'au moins deux autres personnes. Cela vous protège d'un ami curieux, mais pas s'il interroge les deux autres ou envoie de fausses réponses depuis d'autres réseaux.",
+        "Vos huit notes, chacune décalée au hasard de 15 points au plus avant de quitter votre navigateur. Les erreurs s'annulent dans la moyenne, mais votre propre réponse ne peut être devinée qu'à une fourchette près, même par nous. (Seul un tirage extrême, une chance sur 31, trahirait une note de 0 ou de 100.) Les notes brouillées s'ajoutent aux sommes de la carte. Une empreinte de votre adresse IP, avec le numéro de la carte pour clé, est gardée aussi longtemps que la carte, pour que personne ne réponde deux fois. Les moyennes que voit votre ami ne changent que toutes les trois réponses : vos notes sont donc toujours mêlées à celles d'au moins deux autres personnes. Une personne qui inventerait toutes les autres réponses ne verrait encore que vos notes brouillées.",
       ],
       [
         "Quand vous ouvrez ou partagez un duel",
@@ -462,7 +462,7 @@ export const fr: Dict = {
     chartLead:
       "Chaque triangle est un trait, avec un sommet pour vous, un pour vos amis et un pour vos données. Plus la note est haute, plus le sommet est loin du centre. Un triangle régulier veut dire que tout le monde est d'accord.",
     scale:
-      "Notes de 0 à 100. Vous et vos amis donnez un avis ; les données sont une place parmi des auditeurs simulés. Jusqu'à 15 points d'écart, on parle d'accord.",
+      "Notes de 0 à 100. Vous et vos amis donnez un avis ; les données sont une place parmi des auditeurs simulés. Les réponses de vos amis sont brouillées pour protéger leur vie privée : une moyenne sur trois s'écarte en général d'environ 5 points. Jusqu'à 15 points d'écart, on parle d'accord.",
     labels: { consensus: "Consensus", blindSpot: "Angle mort", mask: "Masque", myth: "Mythe partagé" },
     headlines: {
       consensus: () => "Vos trois miroirs sont d'accord. C'est louche.",
@@ -485,7 +485,7 @@ export const fr: Dict = {
       "Elle écoute toujours quelque chose, ou elle est sur son téléphone.",
     ],
     privacy:
-      "Vos huit nombres s'ajoutent à un total et ne sont pas enregistrés séparément. Votre ami voit des moyennes, et seulement après trois réponses. Une empreinte de votre adresse IP garantit une réponse par personne.",
+      "Chacun de vos huit nombres est décalé au hasard de 15 points au plus, puis ajouté à un total, sans être enregistré séparément. Votre ami voit des moyennes, et seulement après trois réponses. Une empreinte de votre adresse IP garantit une réponse par personne.",
     send: "Envoyer mes réponses",
     thanks: "Merci. Votre ami verra la moyenne, pas vos réponses.",
     already: "Quelqu'un a déjà noté cette carte depuis ce réseau, ou elle est complète.",

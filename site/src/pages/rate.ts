@@ -1,6 +1,7 @@
 import { cardInfo, rateCard } from "../api/client.ts";
 import { tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
+import { blur } from "../mirror/noise.ts";
 import type { Page } from "../router.ts";
 import { slider } from "../ui/slider.ts";
 
@@ -30,7 +31,7 @@ export const rate: Page = (root) => {
           onsubmit: async (e) => {
             e.preventDefault();
             send.disabled = true;
-            const r = await rateCard(id, ratings);
+            const r = await rateCard(id, blur(ratings));
             if (gone) return;
             if (r.ok) say(t.rate.thanks);
             else if (r.reason === "conflict") say(t.rate.already);

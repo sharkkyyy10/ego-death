@@ -76,13 +76,13 @@ Your history stays in the browser. The server is contacted only when you press a
 | Check rarity | 8 digits (0–9) | nothing |
 | Contribute, after ticking a box | the same 8 digits | eight counters and a total go up by one; a hash of the IP address with a random key that lasts one day |
 | Ask friends | a request for a card | hashes of the card number and of the owner key, sums of ratings; expires after 30 days or when you delete it |
-| Rate a friend | 8 scores | added to the sums; a hash of the IP address keyed with the card number, so nobody answers twice |
+| Rate a friend | 8 scores, each blurred by up to 15 points | added to the sums; a hash of the IP address keyed with the card number, so nobody answers twice |
 | Share your double | nothing, the questions stay in the link's `#` fragment | nothing |
 | Battle | nothing, the digits stay in the link's `#` fragment | nothing |
 
 The script that reads your history is served with a policy that blocks every network connection, and a test tries to
-break out. Averages move only after every third answer, so an owner can't work out what one friend said. An owner
-who fakes the other answers still could. [SECURITY.md](SECURITY.md) lists the protections and their limits.
+break out. Averages move only after every third answer, so an owner can't work out what one friend said. Even
+one who fakes the other answers only finds scores that were blurred in the friend's browser. [SECURITY.md](SECURITY.md) lists the protections and their limits.
 
 ## Builds on
 

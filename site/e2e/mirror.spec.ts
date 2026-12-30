@@ -38,9 +38,13 @@ test("three friends unlock the third mirror", async ({ page, browser }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Explorer: you and your friends agree. Your data disagrees with all of you.",
   );
-  await expect(
-    page.getByRole("img", { name: /^Explorer: You 90, Friends 90, Data \d+\. Shared myth\.$/ }),
-  ).toBeVisible();
+  // They answered 85, 90 and 95, and each answer was blurred by up to 15 before it was sent.
+  const explorer = page.getByRole("img", {
+    name: /^Explorer: You 90, Friends \d+, Data \d+\. Shared myth\.$/,
+  });
+  const shown = Number(/Friends (\d+)/.exec((await explorer.getAttribute("aria-label")) ?? "")?.[1]);
+  expect(shown).toBeGreaterThanOrEqual(75);
+  expect(shown).toBeLessThanOrEqual(100);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
 

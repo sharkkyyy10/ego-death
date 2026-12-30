@@ -425,7 +425,7 @@ export const en = {
       ],
       [
         "When you rate a friend",
-        "Your eight scores, which are added to the card's sums. A hash of your IP address, keyed with the card number, is kept as long as the card, so that nobody answers twice. Your friend sees averages that only move after every third answer, so your scores are always mixed with those of at least two others. That protects you from a curious friend, not from one who gets the other two to tell, or who sends fake answers from other networks.",
+        "Your eight scores, each moved up or down by a random number of up to 15 before it leaves your browser. The errors cancel out in the average, but your own answer can only be guessed to within a range, even by us. (Only an extreme result, a chance of 1 in 31, would give a score of 0 or 100 away.) The blurred scores are added to the card's sums. A hash of your IP address, keyed with the card number, is kept as long as the card, so that nobody answers twice. Your friend sees averages that only move after every third answer, so your scores are always mixed with those of at least two others. Someone who faked all the other answers would still only see your blurred scores.",
       ],
       [
         "When you open or share a battle",
@@ -463,7 +463,7 @@ export const en = {
     chartLead:
       "Each triangle is one trait, with a corner for you, your friends and your data. The higher the score, the further out the corner. An even triangle means agreement.",
     scale:
-      "Scores from 0 to 100. You and your friends give opinions; the data is a position among simulated listeners. Within 15 points counts as agreement.",
+      "Scores from 0 to 100. You and your friends give opinions; the data is a position among simulated listeners. Your friends' answers are blurred for their privacy, so an average of three is typically about 5 points off. Within 15 points counts as agreement.",
     labels: { consensus: "Consensus", blindSpot: "Blind spot", mask: "Mask", myth: "Shared myth" },
     headlines: {
       consensus: (_trait: string) => "Your three mirrors agree. Suspicious.",
@@ -486,7 +486,7 @@ export const en = {
       "They're always listening to something or on their phone.",
     ],
     privacy:
-      "Your eight numbers are added to a running total and not stored on their own. Your friend sees averages, and only after three people have answered. A hash of your IP address makes sure everyone answers once.",
+      "Each of your eight numbers is blurred by up to 15 points, then added to a running total and not stored on its own. Your friend sees averages, and only after three people have answered. A hash of your IP address makes sure everyone answers once.",
     send: "Send my answers",
     thanks: "Thank you. Your friend will see the average, not your answers.",
     already: "Someone on this network has already rated this card, or it is full.",

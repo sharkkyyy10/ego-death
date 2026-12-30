@@ -14,6 +14,8 @@ const MAX_BODY = 4 * 1024;
 const CARD_ID = /^[A-Za-z0-9_-]{16}$/;
 const CARD_TTL_S = 30 * 24 * 3600;
 const MIN_RATERS = 3;
+// Browsers add a random number up to this size to every score, so even a single answer can't be pinned down.
+const NOISE = 15;
 const MAX_RATERS = 66 * MIN_RATERS;
 const CARDS_PER_IP_PER_DAY = 10;
 
@@ -24,7 +26,7 @@ function randomId(bytes = 12) {
 
 function parseRatings(v) {
   if (!Array.isArray(v) || v.length !== TRAITS) return null;
-  return v.every((n) => Number.isInteger(n) && n >= 0 && n <= 100) ? v : null;
+  return v.every((n) => Number.isInteger(n) && n >= -NOISE && n <= 100 + NOISE) ? v : null;
 }
 
 // One household usually holds a whole IPv6 /64, which is 2^64 addresses. Count it as one.
@@ -128,7 +130,7 @@ async function cards(request, db, url, nowS) {
     const { body, error } = await readJson(request);
     if (error) return bad(error);
     const r = parseRatings(body.ratings);
-    if (!r) return bad("ratings must be 8 integers 0..100");
+    if (!r) return bad("ratings must be 8 integers");
     if (card.n >= MAX_RATERS) return bad("this card has enough ratings", 409);
     const raterHash = await hmac(id, `${network(request)}|rater`);
     const seen = () =>
@@ -162,7 +164,7 @@ async function cards(request, db, url, nowS) {
   if (!m[2] && request.method === "GET") {
     if (!isOwner) return json({ id, n: card.n, open: card.n < MAX_RATERS });
     const released = await db.prepare("SELECT n, sums FROM card_released WHERE card_id = ?1").bind(key).first();
-    const means = released ? JSON.parse(released.sums).map((s) => Math.round(s / released.n)) : null;
+    const means = released ? JSON.parse(released.sums).map((s) => Math.min(100, Math.max(0, Math.round(s / released.n)))) : null;
     return json({ id, n: card.n, minRaters: MIN_RATERS, counted: released ? released.n : 0, means });
   }
   if (!m[2] && request.method === "DELETE") {

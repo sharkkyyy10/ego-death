@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createEdge, type Edge } from "../dev/edge.ts";
 import * as api from "../src/api/client.ts";
 import { compare, labelOf, NEAR, spread } from "../src/mirror/labels.ts";
+import { NOISE } from "../src/mirror/noise.ts";
 import { lint, strings } from "../src/phrases/lint.ts";
 import { MIRROR_LINES, mirrorLine } from "../src/phrases/mirror.ts";
 
@@ -119,7 +120,10 @@ describe("friend ratings", () => {
     const card = await open();
     as("friend");
     expect(await api.rateCard(card.id, [1, 2, 3])).toEqual({ ok: false, reason: "rejected" });
-    expect(await api.rateCard(card.id, new Array(8).fill(101))).toEqual({ ok: false, reason: "rejected" });
+    expect(await api.rateCard(card.id, new Array(8).fill(101 + NOISE))).toEqual({
+      ok: false,
+      reason: "rejected",
+    });
     expect((await api.rateCard(card.id, new Array(8).fill(1))).ok).toBe(true);
     expect(await api.rateCard(card.id, new Array(8).fill(1))).toEqual({ ok: false, reason: "conflict" });
   });
