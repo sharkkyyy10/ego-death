@@ -11,5 +11,10 @@ export default defineConfig({
     port: 4321,
     reuseExistingServer: !process.env.CI,
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // WebKit needs libraries that only some Linux systems have. CI always runs it.
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    ...(process.env.CI || process.env.WEBKIT ? [{ name: "iphone", use: { ...devices["iPhone 15"] } }] : []),
+  ],
 });

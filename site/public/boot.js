@@ -2,11 +2,15 @@
 // then arrives as an HTML page and nothing starts. Reload a few times, with a pause, until they match.
 (() => {
   const KEY = "ego-death:reloads";
+  let waiting = false;
   const retry = () => {
+    // Several scripts can fail on one page. That is still one attempt.
+    if (waiting) return;
     try {
       const n = Number(sessionStorage.getItem(KEY) ?? 0);
       if (n >= 4) return;
       sessionStorage.setItem(KEY, String(n + 1));
+      waiting = true;
       setTimeout(() => location.reload(), 500 * 2 ** n);
     } catch {
       // Without storage there is no way to count, and so no safe way to retry.

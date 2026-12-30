@@ -60,8 +60,15 @@ test("the image export is a 1080 x 1512 PNG with a picture in it", async ({ page
 
 test("the loop export records a video", async ({ page }) => {
   await openCard(page);
+  const loop = page.getByRole("button", { name: "Save as 6-second loop" });
+  if (await page.evaluate(() => typeof MediaRecorder === "undefined")) {
+    // WebKit on Linux can't record. The site must not offer what the browser can't do.
+    await expect(page.getByRole("button", { name: "Save as image" })).toBeEnabled();
+    await expect(loop).toHaveCount(0);
+    return;
+  }
   const download = page.waitForEvent("download", { timeout: 25_000 });
-  await page.getByRole("button", { name: "Save as 6-second loop" }).click();
+  await loop.click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/^ego-death-card\.(mp4|webm)$/);
   expect(readFileSync(await file.path()).length).toBeGreaterThan(50_000);
