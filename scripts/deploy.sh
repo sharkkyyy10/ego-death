@@ -50,7 +50,7 @@ log "manifest: $COUNT files from ${ASSET_DIR#"$ROOT"/}"
 grep -q "<title>$DISPLAY_NAME" "$ASSET_DIR/index.html" || die "index.html <title> must start with '$DISPLAY_NAME'"
 
 if [[ "$DRY_RUN" == 1 ]]; then
-  node "$HELPER" metadata "dry-run" "$COMPAT" "$WORK/metadata.json" ${D1_NAME:+00000000-0000-0000-0000-000000000000}
+  node "$HELPER" metadata "dry-run" "$COMPAT" "$WORK/metadata.json" "$ASSET_DIR" ${D1_NAME:+00000000-0000-0000-0000-000000000000}
   if [[ -n "$D1_NAME" ]]; then
     n="$(node "$HELPER" schema "$SCHEMA_FILE" "$WORK/sql")"
     log "schema: $n statements"
@@ -131,7 +131,7 @@ else
 fi
 
 log "deploying worker '$PROJECT_NAME'"
-node "$HELPER" metadata "$COMPLETION_JWT" "$COMPAT" "$WORK/metadata.json" ${D1_UUID:+"$D1_UUID"}
+node "$HELPER" metadata "$COMPLETION_JWT" "$COMPAT" "$WORK/metadata.json" "$ASSET_DIR" ${D1_UUID:+"$D1_UUID"}
 cf "$WORK/script.json" "200|201" "${AUTH[@]}" -X PUT \
   -F "metadata=@$WORK/metadata.json;type=application/json" \
   -F "worker.js=@$WORKER_FILE;filename=worker.js;type=application/javascript+module" \
@@ -161,6 +161,10 @@ done
 curl -fsS "$URL/healthz" | grep -qx "ok" || die "/healthz failed"
 curl -fsS -H "Sec-Fetch-Mode: navigate" -H "Accept: text/html" "$URL/__spa/route/check" | grep -q "<title>$DISPLAY_NAME" \
   || die "SPA route fallback failed"
+if [[ -f "$ASSET_DIR/_headers" ]]; then
+  curl -fsSI "$URL/" | grep -qi "^content-security-policy:" || die "the headers from _headers are missing"
+  log "ok security headers"
+fi
 for p in $SMOKE_PATHS; do
   size="$(curl -fsS -o /dev/null -w '%{size_download}' "$URL$p")" || die "smoke path $p failed"
   [[ "$size" -gt 0 ]] || die "smoke path $p is empty"

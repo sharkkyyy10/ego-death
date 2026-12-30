@@ -255,24 +255,13 @@ async function api(request, env, url) {
   return bad("not found", 404);
 }
 
-// The same policy as the <meta> tag in site/index.html, plus frame-ancestors, which only works as a header.
-const PAGE_CSP =
-  "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types reader; frame-ancestors 'none'";
-// The script that reads the listening history gets a policy of its own: no network at all.
-const READER = /^\/assets\/worker-[\w-]+\.js$/;
-const READER_CSP = "default-src 'none'; script-src 'self'";
-
-function harden(res, path) {
+// Files get their headers from site/public/_headers. These are for what this script answers itself.
+function harden(res) {
   const out = new Response(res.body, res);
-  const set = (k, v) => out.headers.set(k, v);
-  set("content-security-policy", READER.test(path) ? READER_CSP : PAGE_CSP);
-  set("x-content-type-options", "nosniff");
-  set("x-frame-options", "DENY");
-  set("referrer-policy", "no-referrer");
-  set("cross-origin-opener-policy", "same-origin");
-  set("strict-transport-security", "max-age=31536000");
-  // The motion sensors tilt the card. Everything else is switched off.
-  set("permissions-policy", "accelerometer=(self), gyroscope=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+  out.headers.set("content-security-policy", "default-src 'none'; frame-ancestors 'none'");
+  out.headers.set("x-content-type-options", "nosniff");
+  out.headers.set("referrer-policy", "no-referrer");
+  out.headers.set("strict-transport-security", "max-age=31536000");
   return out;
 }
 
@@ -287,25 +276,15 @@ async function respond(request, env, url) {
       return bad("internal error", 500);
     }
   }
-  const res = await env.ASSETS.fetch(request);
-  if (url.pathname.startsWith("/assets/")) {
-    // The asset store answers unknown paths with the home page. A script must never get that.
-    if (res.status === 404 || (res.headers.get("content-type") || "").includes("text/html")) return bad("not found", 404);
-    // File names contain a hash of the content, so they never change.
-    if (res.status !== 200) return res;
-    const kept = new Response(res.body, res);
-    kept.headers.set("cache-control", "public, max-age=31536000, immutable");
-    return kept;
-  }
-  if (res.status === 404 && (request.headers.get("accept") || "").includes("text/html")) {
-    return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
-  }
-  return res;
+  // Files and page addresses are served without this script. What arrives here is a request for something that
+  // doesn't exist. The asset store would answer with the home page, which a script tag must never get.
+  if ((request.headers.get("accept") || "").includes("text/html")) return env.ASSETS.fetch(new Request(new URL("/", url), request));
+  return bad("not found", 404);
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    return harden(await respond(request, env, url), url.pathname);
+    return harden(await respond(request, env, url));
   },
 };

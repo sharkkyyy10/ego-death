@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createEdge, type Edge } from "../dev/edge.ts";
+import { createEdge, type Edge, headerRules } from "../dev/edge.ts";
 import { contribute, fetchRarity } from "../src/api/client.ts";
 
 let edge: Edge;
@@ -243,27 +243,41 @@ describe("abuse", () => {
 });
 
 describe("headers", () => {
-  const html = async () => new Response("<title>home", { headers: { "content-type": "text/html" } });
-  const script = async () => new Response("1", { headers: { "content-type": "text/javascript" } });
+  const file = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
+  const headers = headerRules(file);
 
-  it("sends the page policy of index.html plus frame-ancestors", async () => {
+  it("sends the page policy of index.html plus frame-ancestors", () => {
     const page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
     const meta = /content="(default-src[^"]+)"/.exec(page)?.[1];
-    const res = await createEdge(html).fetch("/");
-    expect(res.headers.get("content-security-policy")).toBe(`${meta}; frame-ancestors 'none'`);
+    for (const path of ["/", "/double", "/boot.js", "/assets/index-abc.js"]) {
+      expect(headers(path).get("content-security-policy"), path).toBe(`${meta}; frame-ancestors 'none'`);
+      expect(headers(path).get("x-content-type-options")).toBe("nosniff");
+    }
+  });
+
+  it("cuts the script that reads the history off from the network", () => {
+    expect(headers("/assets/worker-AbC_12-3.js").get("content-security-policy")).toBe(
+      "default-src 'none'; script-src 'self'",
+    );
+  });
+
+  it("stays within the limits of the host", () => {
+    for (const line of file.split("\n")) expect(line.length).toBeLessThan(2000);
+  });
+
+  it("protects what the worker answers itself", async () => {
+    const res = await edge.fetch("/api/health");
+    expect(res.headers.get("content-security-policy")).toBe("default-src 'none'; frame-ancestors 'none'");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
   });
 
-  it("cuts the script that reads the history off from the network", async () => {
-    const res = await createEdge(script).fetch("/assets/worker-AbC_12-3.js");
-    expect(res.headers.get("content-security-policy")).toBe("default-src 'none'; script-src 'self'");
-  });
-
-  it("caches hashed files for good, and never sends the home page in place of a missing one", async () => {
-    const found = await createEdge(script).fetch("/assets/a-1.js");
-    expect(found.headers.get("cache-control")).toContain("immutable");
-    const missing = await createEdge(html).fetch("/assets/a-1.js");
+  it("never sends the home page in place of a missing script", async () => {
+    const home = createEdge(
+      async () => new Response("<title>home", { headers: { "content-type": "text/html" } }),
+    );
+    const missing = await home.fetch("/assets/a-1.js", { headers: { accept: "*/*" } });
     expect(missing.status).toBe(404);
     expect(missing.headers.get("cache-control")).toBe("no-store");
+    expect((await home.fetch("/some/page", { headers: { accept: "text/html" } })).status).toBe(200);
   });
 });

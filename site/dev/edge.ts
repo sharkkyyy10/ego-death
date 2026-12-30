@@ -74,12 +74,44 @@ export function createEdge(assets: Assets = noAssets): Edge {
   };
 }
 
-/** Gives every file from `vite preview` the headers the worker would add to it. */
+type Rule = { match: RegExp; drop: string[]; set: [string, string][] };
+
+/** Reads a `_headers` file the way the static host does: every matching rule applies, in order. */
+export function headerRules(text: string): (path: string) => Map<string, string> {
+  const rules: Rule[] = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim() || line.startsWith("#")) continue;
+    if (!/^\s/.test(line)) {
+      const pattern = line.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+      rules.push({ match: new RegExp(`^${pattern.replaceAll("*", ".*")}$`), drop: [], set: [] });
+      continue;
+    }
+    const rule = rules[rules.length - 1];
+    const text = line.trim();
+    if (text.startsWith("! ")) rule.drop.push(text.slice(2).toLowerCase());
+    else
+      rule.set.push([
+        text.slice(0, text.indexOf(":")).toLowerCase(),
+        text.slice(text.indexOf(":") + 1).trim(),
+      ]);
+  }
+  return (path) => {
+    const out = new Map<string, string>();
+    for (const { match, drop, set } of rules) {
+      if (!match.test(path)) continue;
+      for (const name of drop) out.delete(name);
+      for (const [name, value] of set) out.set(name, out.has(name) ? `${out.get(name)}, ${value}` : value);
+    }
+    return out;
+  };
+}
+
+/** Gives every file from `vite preview` the headers it has on the real host. */
 function headerMiddleware(): Connect.NextHandleFunction {
-  const { fetch } = createEdge(async () => new Response("", { headers: { "content-type": "text/plain" } }));
-  return async (req, res, next) => {
-    const { headers } = await fetch(new URL(req.url ?? "/", "http://edge.local").pathname);
-    for (const [k, v] of headers) if (k !== "content-type" && k !== "cache-control") res.setHeader(k, v);
+  const headers = headerRules(readFileSync(new URL("../public/_headers", import.meta.url), "utf8"));
+  return (req, res, next) => {
+    const { pathname } = new URL(req.url ?? "/", "http://edge.local");
+    for (const [name, value] of headers(pathname)) res.setHeader(name, value);
     next();
   };
 }
@@ -108,8 +140,8 @@ export function edgePlugin(): Plugin {
     name: "edge-worker",
     configureServer: (server) => void server.middlewares.use(middleware()),
     configurePreviewServer: (server) => {
-      server.middlewares.use(headerMiddleware());
       server.middlewares.use(middleware());
+      server.middlewares.use(headerMiddleware());
     },
   };
 }

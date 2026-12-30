@@ -6,12 +6,12 @@
 //   node scripts/cf-assets.mjs check    <response.json> <label>
 //   node scripts/cf-assets.mjs get      <response.json> <dot.path>
 //   node scripts/cf-assets.mjs buckets  <response.json> <workDir>
-//   node scripts/cf-assets.mjs metadata <completionJwt> <compatDate> <out.json> [d1Uuid]
+//   node scripts/cf-assets.mjs metadata <completionJwt> <compatDate> <out.json> <assetDir> [d1Uuid]
 //   node scripts/cf-assets.mjs find-d1  <response.json> <name>
 //   node scripts/cf-assets.mjs schema   <schema.sql> <workDir>   (prints statement count)
 //   node scripts/cf-assets.mjs repo-body <name> <description> <private> <out.json>
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { extname, join, relative, sep } from "node:path";
 
 const MIME = {
@@ -66,7 +66,7 @@ switch (cmd) {
   case "manifest": {
     const [assetDir, workDir] = args;
     if (!assetDir || !workDir) fail("usage: manifest <assetDir> <workDir>");
-    const files = walk(assetDir);
+    const files = walk(assetDir).filter((f) => relative(assetDir, f) !== "_headers");
     if (files.length === 0) fail(`no files in ${assetDir}`);
     if (!files.some((f) => relative(assetDir, f) === "index.html")) fail(`${assetDir}/index.html missing`);
     mkdirSync(join(workDir, "b64"), { recursive: true });
@@ -120,8 +120,9 @@ switch (cmd) {
     break;
   }
   case "metadata": {
-    const [jwt, compat, out, d1] = args;
-    if (!jwt || !compat || !out) fail("usage: metadata <jwt> <compatDate> <out.json> [d1Uuid]");
+    const [jwt, compat, out, assetDir, d1] = args;
+    if (!jwt || !compat || !out || !assetDir) fail("usage: metadata <jwt> <compatDate> <out.json> <assetDir> [d1Uuid]");
+    const headers = join(assetDir, "_headers");
     const bindings = [{ type: "assets", name: "ASSETS" }];
     if (d1) bindings.push({ type: "d1", name: "DB", id: d1 });
     const meta = {
@@ -130,8 +131,13 @@ switch (cmd) {
       bindings,
       assets: {
         jwt,
-        // run_worker_first: otherwise requests that match a file never get the worker's security headers.
-        config: { html_handling: "auto-trailing-slash", not_found_handling: "single-page-application", run_worker_first: true },
+        // Files are served without running the worker, which is free and has no daily limit.
+        config: {
+          html_handling: "auto-trailing-slash",
+          not_found_handling: "single-page-application",
+          run_worker_first: ["/api/*", "/healthz"],
+          ...(existsSync(headers) ? { _headers: readFileSync(headers, "utf8") } : {}),
+        },
       },
     };
     writeFileSync(out, JSON.stringify(meta));
