@@ -25,11 +25,12 @@ export const GEMS: Record<Tier | "unrated", string> = {
   mythic: "#FF9AD5",
 };
 
-const DISPLAY = '"Big Shoulders Display"';
-const MONO = '"JetBrains Mono"';
+const DISPLAY = '"Big Shoulders Display", "Arial Narrow", sans-serif';
+const MONO = '"JetBrains Mono", ui-monospace, monospace';
 
+/** Waits for the fonts. A font that can't be loaded is replaced by a similar one; the card matters more. */
 export async function loadCardFonts(): Promise<void> {
-  await Promise.all(
+  await Promise.allSettled(
     [`900 58px ${DISPLAY}`, `700 24px ${DISPLAY}`, `400 17px ${MONO}`, `700 17px ${MONO}`].map((f) =>
       document.fonts.load(f, "Aé0"),
     ),

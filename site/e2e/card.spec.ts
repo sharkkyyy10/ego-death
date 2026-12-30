@@ -84,3 +84,14 @@ test("reduced motion shows a still card", async ({ page }) => {
   await page.waitForTimeout(500);
   expect(await frames(page)).toBe(before);
 });
+
+test("a card appears and can be saved even when its fonts don't load", async ({ page }) => {
+  const broken: string[] = [];
+  page.on("pageerror", (e) => broken.push(e.message));
+  await page.route(/\.woff2?$/, (route) => route.abort());
+  await openCard(page);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save as image" }).click();
+  expect(await (await download).failure()).toBeNull();
+  expect(broken).toEqual([]);
+});
