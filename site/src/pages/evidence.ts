@@ -2,6 +2,7 @@ import { locale, tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
 import { allZones, browserZone } from "../parse/localtime.ts";
 import type { WorkerReply, WorkerRequest } from "../parse/messages.ts";
+import { startReader } from "../parse/reader.ts";
 import { CATEGORIES, readScreenTime } from "../parse/screen.ts";
 import { go, type Page } from "../router.ts";
 import { patch, state } from "../state.ts";
@@ -73,7 +74,7 @@ export const evidence: Page = (root) => {
 
   const run = (request: WorkerRequest) => {
     worker?.terminate();
-    worker = new Worker(new URL("../parse/worker.ts", import.meta.url), { type: "module" });
+    worker = startReader();
     status.replaceChildren(h("p", {}, t.reading));
     next.hidden = true;
     worker.onmessage = (e: MessageEvent<WorkerReply>) => {

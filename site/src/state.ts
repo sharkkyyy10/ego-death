@@ -18,7 +18,7 @@ export interface Session {
   /** Digits of a challenger whose link was opened before this visitor had a card. */
   rival: string | null;
   /** The card friends can rate, with the averages seen last. */
-  mirror: (NewCard & { n: number; means: number[] | null }) | null;
+  mirror: (NewCard & { n: number; counted: number; means: number[] | null }) | null;
 }
 
 const KEY = "ego-death:session";

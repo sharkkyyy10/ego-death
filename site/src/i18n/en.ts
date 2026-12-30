@@ -303,7 +303,7 @@ export const en = {
     lead: "Your listening history never leaves this browser. Nothing is sent until you press a button that says so.",
     deviceTitle: "What stays on your device",
     device: [
-      "Your export is read inside this tab and then dropped. The site keeps your answers, your screen time and the measured results in this browser's local storage, including the names of your top artist and track. That is what lets you come back to your report.",
+      "Your export is read inside this tab and then dropped. The script that reads it runs under a browser rule that blocks every network connection. The site keeps your answers, your screen time and the measured results in this browser's local storage, including the names of your top artist and track. That is what lets you come back to your report.",
       "There are no cookies, no analytics and no third-party scripts or fonts.",
     ],
     forget: "Delete everything stored here",
@@ -317,15 +317,15 @@ export const en = {
       ],
       [
         "When you contribute",
-        "The same eight digits, after you tick the box that shows them. They increase eight counters and a total. No row is kept per person, so a contribution can't be found or removed later. A hash of your IP address and the date limits contributions to five a day. It is deleted when someone contributes on a later day.",
+        "The same eight digits, after you tick the box that shows them. They increase eight counters and a total. No row is kept per person, so a contribution can't be found or removed later. A keyed hash of your IP address limits contributions to five a day. The key is random and lasts one day. Hash and key are deleted the next time anyone contributes or makes a card on a later day.",
       ],
       [
         "When you ask friends",
-        "A request for a new card. The server keeps its number, a hash of your owner key, how many friends answered and the sum of their scores. A hash of your IP address and the date limits new cards to ten a day; it is deleted when someone contributes on a later day. The card stops working after 30 days, and is erased the next time anyone makes one. You can delete it at any time.",
+        "A request for a new card. The server keeps a hash of its number, a hash of your owner key, how many friends answered, the sum of their scores, and a copy of that sum after every third answer, which is what you see. The same kind of daily hash limits new cards to ten a day. The card stops working after 30 days, and is erased the next time anyone makes one or contributes. You can delete it at any time.",
       ],
       [
         "When you rate a friend",
-        "Your eight scores, which are added to the card's sums. A hash of your IP address and the card number is kept as long as the card, so that nobody answers twice. After the third answer, each new one shifts the averages slightly, so an owner who watches closely could estimate it.",
+        "Your eight scores, which are added to the card's sums. A hash of your IP address, keyed with the card number, is kept as long as the card, so that nobody answers twice. Your friend sees averages that only move after every third answer, so your scores are always mixed with those of at least two others. That protects you from a curious friend, not from one who gets the other two to tell, or who sends fake answers from other networks.",
       ],
       [
         "When you open or share a battle",
@@ -334,7 +334,7 @@ export const en = {
     ],
     hashTitle: "About those hashes",
     hash: [
-      "A hash hides an IP address from a casual look, but it isn't perfect anonymity: someone with the database could try every possible address until one matched. That is why the hashes expire and are stored apart from the digits.",
+      "A plain hash of an IP address is weak, because someone with the database could try every possible address until one matched. So each hash here needs a second ingredient. For the daily limits it is the random key, which is deleted with them; until then, someone with the database could still try addresses. For friends it is the card number, which the database doesn't contain.",
     ],
   },
   friends: {
@@ -346,7 +346,10 @@ export const en = {
       n === 0
         ? `No answers yet. The averages appear at ${min}.`
         : `${n} of ${min} answers. The averages appear at ${min}.`,
-    revealed: (n: number) => `${n} friends have answered.`,
+    revealed: (n: number, counted: number, step: number) =>
+      n === counted
+        ? `${n} friends have answered. The averages change again at ${counted + step}.`
+        : `${n} friends have answered. The averages cover the first ${counted} and change again at ${counted + step}, so that nobody's answer can be worked out.`,
     expires: (date: string) => `The link works until ${date}.`,
     remove: "Delete it and all answers now",
     expired: "Your link for friends has expired or was deleted. You can make a new one.",

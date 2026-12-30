@@ -130,7 +130,8 @@ switch (cmd) {
       bindings,
       assets: {
         jwt,
-        config: { html_handling: "auto-trailing-slash", not_found_handling: "single-page-application" },
+        // run_worker_first: otherwise requests that match a file never get the worker's security headers.
+        config: { html_handling: "auto-trailing-slash", not_found_handling: "single-page-application", run_worker_first: true },
       },
     };
     writeFileSync(out, JSON.stringify(meta));

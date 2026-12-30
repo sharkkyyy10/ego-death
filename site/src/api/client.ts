@@ -54,9 +54,11 @@ export const createCard = () => call<NewCard>("/api/cards", { method: "POST" });
 /** What anyone with the link can see. */
 export const cardInfo = (id: string) => call<{ n: number; open: boolean }>(`/api/cards/${id}`);
 
-/** What the owner can see: averages, once enough friends have answered. */
+/** What the owner can see: averages over the first `counted` answers, which grows three at a time. */
 export const ownerView = (id: string, ownerKey: string) =>
-  call<{ n: number; means: number[] | null }>(`/api/cards/${id}`, { headers: { "x-owner-key": ownerKey } });
+  call<{ n: number; counted: number; means: number[] | null }>(`/api/cards/${id}`, {
+    headers: { "x-owner-key": ownerKey },
+  });
 
 export const rateCard = (id: string, ratings: readonly number[]) =>
   call<{ n: number }>(`/api/cards/${id}/ratings`, post({ ratings }));

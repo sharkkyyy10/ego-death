@@ -25,8 +25,11 @@ class Statement {
   async all(): Promise<{ results: Record<string, unknown>[] }> {
     return { results: this.db.prepare(this.sql).all(...this.args) };
   }
-  async run(): Promise<{ success: true }> {
+  runNow(): void {
     this.db.prepare(this.sql).run(...this.args);
+  }
+  async run(): Promise<{ success: true }> {
+    this.runNow();
     return { success: true };
   }
 }
@@ -37,18 +40,21 @@ export interface Edge {
   fetch(path: string, init?: RequestInit & { ip?: string }): Promise<Response>;
 }
 
-export function createEdge(): Edge {
+export type Assets = (request: Request) => Promise<Response>;
+const noAssets: Assets = async () => new Response("no assets here", { status: 404 });
+
+export function createEdge(assets: Assets = noAssets): Edge {
   const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync(new URL("../../worker/schema.sql", import.meta.url), "utf8"));
   const env = {
     DB: {
       prepare: (sql: string) => new Statement(db, sql),
-      // D1 batches are transactions.
+      // D1 batches are transactions, and nothing else runs in between.
       batch: async (statements: Statement[]) => {
         db.exec("BEGIN");
         try {
-          for (const s of statements) await s.run();
+          for (const s of statements) s.runNow();
           db.exec("COMMIT");
         } catch (error) {
           db.exec("ROLLBACK");
@@ -56,7 +62,7 @@ export function createEdge(): Edge {
         }
       },
     },
-    ASSETS: { fetch: async () => new Response("no assets here", { status: 404 }) },
+    ASSETS: { fetch: assets },
   };
   return {
     db,
@@ -65,6 +71,16 @@ export function createEdge(): Edge {
       if (ip) headers.set("cf-connecting-ip", ip);
       return worker.fetch(new Request(new URL(path, "http://edge.local"), { ...init, headers }), env);
     },
+  };
+}
+
+/** Gives every file from `vite preview` the headers the worker would add to it. */
+function headerMiddleware(): Connect.NextHandleFunction {
+  const { fetch } = createEdge(async () => new Response("", { headers: { "content-type": "text/plain" } }));
+  return async (req, res, next) => {
+    const { headers } = await fetch(new URL(req.url ?? "/", "http://edge.local").pathname);
+    for (const [k, v] of headers) if (k !== "content-type" && k !== "cache-control") res.setHeader(k, v);
+    next();
   };
 }
 
@@ -91,6 +107,9 @@ export function edgePlugin(): Plugin {
   return {
     name: "edge-worker",
     configureServer: (server) => void server.middlewares.use(middleware()),
-    configurePreviewServer: (server) => void server.middlewares.use(middleware()),
+    configurePreviewServer: (server) => {
+      server.middlewares.use(headerMiddleware());
+      server.middlewares.use(middleware());
+    },
   };
 }

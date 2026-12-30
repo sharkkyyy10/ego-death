@@ -27,3 +27,14 @@ CREATE TABLE IF NOT EXISTS card_raters (
   rater_hash TEXT NOT NULL,
   PRIMARY KEY (card_id, rater_hash)
 );
+-- What the owner of a card may see: a copy of the sums taken after every third answer.
+CREATE TABLE IF NOT EXISTS card_released (
+  card_id TEXT PRIMARY KEY,
+  n INTEGER NOT NULL,
+  sums TEXT NOT NULL
+);
+-- Random key for the hashes in ip_hits. Deleted with them when the day is over.
+CREATE TABLE IF NOT EXISTS day_salts (
+  day INTEGER PRIMARY KEY,
+  salt TEXT NOT NULL
+);

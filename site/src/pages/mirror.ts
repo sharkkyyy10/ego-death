@@ -29,8 +29,8 @@ export function friendsPanel(onReveal: () => void): Panel {
   let stopped = false;
 
   const paintCount = () => {
-    const n = state().mirror?.n ?? 0;
-    const text = n >= MIN_RATERS ? t.revealed(n) : t.waiting(n, MIN_RATERS);
+    const { n = 0, counted = 0 } = state().mirror ?? {};
+    const text = counted > 0 ? t.revealed(n, counted, MIN_RATERS) : t.waiting(n, MIN_RATERS);
     if (count.textContent !== text) count.textContent = text;
   };
 
@@ -43,7 +43,7 @@ export function friendsPanel(onReveal: () => void): Panel {
       if (stopped || state().mirror?.id !== m.id) return;
       if (r.ok) {
         const changed = JSON.stringify(r.value.means) !== JSON.stringify(m.means);
-        patch({ mirror: { ...m, n: r.value.n, means: r.value.means } });
+        patch({ mirror: { ...m, n: r.value.n, counted: r.value.counted, means: r.value.means } });
         paintCount();
         if (changed) return onReveal();
       } else if (r.reason === "gone") {
@@ -65,7 +65,7 @@ export function friendsPanel(onReveal: () => void): Panel {
         message.textContent = "";
         const r = await createCard();
         if (r.ok) {
-          patch({ mirror: { ...r.value, n: 0, means: null } });
+          patch({ mirror: { ...r.value, n: 0, counted: 0, means: null } });
           paint();
           poll();
         } else {

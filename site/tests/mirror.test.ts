@@ -107,11 +107,11 @@ describe("friend ratings", () => {
     await api.rateCard(card.id, [1, 1, 1, 1, 1, 1, 1, 1]);
     const hash = expect.stringMatching(/^[0-9a-f]{64}$/);
     expect(edge.db.prepare("SELECT * FROM cards").all()).toEqual([
-      { id: card.id, owner_hash: hash, n: 2, sums: "[2,3,4,5,6,7,8,89]", expires_at: card.expiresAt },
+      { id: hash, owner_hash: hash, n: 2, sums: "[2,3,4,5,6,7,8,89]", expires_at: card.expiresAt },
     ]);
     expect(edge.db.prepare("SELECT * FROM card_raters").all()).toEqual([
-      { card_id: card.id, rater_hash: hash },
-      { card_id: card.id, rater_hash: hash },
+      { card_id: hash, rater_hash: hash },
+      { card_id: hash, rater_hash: hash },
     ]);
   });
 

@@ -305,7 +305,7 @@ export const fr: Dict = {
     lead: "Votre historique d'écoute ne quitte jamais ce navigateur. Rien n'est envoyé tant que vous n'appuyez pas sur un bouton qui l'annonce.",
     deviceTitle: "Ce qui reste sur votre appareil",
     device: [
-      "Votre export est lu dans cet onglet, puis oublié. Le site garde vos réponses, votre temps d'écran et les résultats mesurés dans le stockage local de ce navigateur, y compris le nom de votre artiste et de votre morceau les plus écoutés. C'est ce qui vous permet de retrouver votre rapport.",
+      "Votre export est lu dans cet onglet, puis oublié. Le script qui le lit est soumis à une règle du navigateur qui bloque toute connexion réseau. Le site garde vos réponses, votre temps d'écran et les résultats mesurés dans le stockage local de ce navigateur, y compris le nom de votre artiste et de votre morceau les plus écoutés. C'est ce qui vous permet de retrouver votre rapport.",
       "Pas de cookies, pas de mesure d'audience, aucun script ni police venant d'un tiers.",
     ],
     forget: "Supprimer tout ce qui est stocké ici",
@@ -319,15 +319,15 @@ export const fr: Dict = {
       ],
       [
         "Quand vous participez",
-        "Les mêmes huit chiffres, une fois cochée la case qui les affiche. Ils augmentent huit compteurs et un total. Aucune ligne n'est gardée par personne : une participation ne peut donc être ni retrouvée ni retirée. Une empreinte de votre adresse IP et de la date limite les participations à cinq par jour. Elle est supprimée quand quelqu'un participe un autre jour.",
+        "Les mêmes huit chiffres, une fois cochée la case qui les affiche. Ils augmentent huit compteurs et un total. Aucune ligne n'est gardée par personne : une participation ne peut donc être ni retrouvée ni retirée. Une empreinte à clé de votre adresse IP limite les participations à cinq par jour. La clé est aléatoire et ne sert qu'un jour. L'empreinte et la clé sont supprimées dès que quelqu'un participe ou crée une carte un autre jour.",
       ],
       [
         "Quand vous demandez à vos amis",
-        "Une demande de nouvelle carte. Le serveur garde son numéro, une empreinte de votre clé de propriétaire, le nombre de réponses et la somme des notes. Une empreinte de votre adresse IP et de la date limite les nouvelles cartes à dix par jour ; elle est supprimée quand quelqu'un participe un autre jour. La carte cesse de fonctionner après 30 jours, et elle est effacée dès que quelqu'un en crée une autre. Vous pouvez la supprimer à tout moment.",
+        "Une demande de nouvelle carte. Le serveur garde une empreinte de son numéro, une empreinte de votre clé de propriétaire, le nombre de réponses, la somme des notes, et une copie de cette somme toutes les trois réponses : c'est elle que vous voyez. Le même type d'empreinte quotidienne limite les nouvelles cartes à dix par jour. La carte cesse de fonctionner après 30 jours, et elle est effacée dès que quelqu'un en crée une autre ou participe. Vous pouvez la supprimer à tout moment.",
       ],
       [
         "Quand vous notez un ami",
-        "Vos huit notes, qui s'ajoutent aux sommes de la carte. Une empreinte de votre adresse IP et du numéro de la carte est gardée aussi longtemps que la carte, pour que personne ne réponde deux fois. Après la troisième réponse, chaque nouvelle réponse déplace un peu les moyennes : un propriétaire très attentif pourrait donc l'estimer.",
+        "Vos huit notes, qui s'ajoutent aux sommes de la carte. Une empreinte de votre adresse IP, avec le numéro de la carte pour clé, est gardée aussi longtemps que la carte, pour que personne ne réponde deux fois. Les moyennes que voit votre ami ne changent que toutes les trois réponses : vos notes sont donc toujours mêlées à celles d'au moins deux autres personnes. Cela vous protège d'un ami curieux, mais pas s'il interroge les deux autres ou envoie de fausses réponses depuis d'autres réseaux.",
       ],
       [
         "Quand vous ouvrez ou partagez un duel",
@@ -336,7 +336,7 @@ export const fr: Dict = {
     ],
     hashTitle: "À propos de ces empreintes",
     hash: [
-      "Une empreinte cache une adresse IP au premier regard, mais ce n'est pas un anonymat parfait : quelqu'un qui aurait la base pourrait essayer toutes les adresses possibles jusqu'à trouver la bonne. C'est pourquoi ces empreintes expirent et sont stockées à part des chiffres.",
+      "Une simple empreinte d'adresse IP est fragile : quelqu'un qui aurait la base pourrait essayer toutes les adresses possibles jusqu'à trouver la bonne. Chaque empreinte dépend donc ici d'un second ingrédient. Pour les limites quotidiennes, c'est la clé aléatoire, supprimée en même temps ; d'ici là, quelqu'un qui aurait la base pourrait encore essayer des adresses. Pour les amis, c'est le numéro de la carte, que la base ne contient pas.",
     ],
   },
   friends: {
@@ -348,7 +348,10 @@ export const fr: Dict = {
       n === 0
         ? `Aucune réponse pour l'instant. Les moyennes apparaissent à ${min}.`
         : `${n} ${n < 2 ? "réponse" : "réponses"} sur ${min}. Les moyennes apparaissent à ${min}.`,
-    revealed: (n) => `${n} amis ont répondu.`,
+    revealed: (n, counted, step) =>
+      n === counted
+        ? `${n} amis ont répondu. Les moyennes changeront à ${counted + step}.`
+        : `${n} amis ont répondu. Les moyennes portent sur les ${counted} premiers et changeront à ${counted + step}, pour qu'aucune réponse ne puisse être devinée.`,
     expires: (date) => `Le lien fonctionne jusqu'au ${date}.`,
     remove: "Le supprimer maintenant avec toutes les réponses",
     expired: "Votre lien pour les amis a expiré ou a été supprimé. Vous pouvez en créer un autre.",
