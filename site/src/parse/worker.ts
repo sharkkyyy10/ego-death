@@ -1,5 +1,7 @@
 /// <reference lib="webworker" />
+import { drawRounds } from "../double/double.ts";
 import { demoTwoYears } from "../synth/demo.ts";
+import { dissolve } from "../traits/dissolve.ts";
 import type { History } from "../traits/history.ts";
 import { measureYears } from "../traits/metrics.ts";
 import type { FileReport } from "./export.ts";
@@ -11,6 +13,7 @@ declare const self: DedicatedWorkerGlobalScope;
 
 function reply(history: History, reports: FileReport[], zone: string, demo: boolean): WorkerReply {
   if (history.n === 0) return { ok: false, reports };
+  const clock = localClock(zone);
   return {
     ok: true,
     reading: {
@@ -21,7 +24,9 @@ function reply(history: History, reports: FileReport[], zone: string, demo: bool
       zone,
       demo,
       reports,
-      years: measureYears(history, localClock(zone)),
+      years: measureYears(history, clock),
+      rounds: drawRounds(history, clock),
+      losses: dissolve(history, clock),
     },
   };
 }

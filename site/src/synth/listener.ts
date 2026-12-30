@@ -1,4 +1,4 @@
-import { Rng } from "../lib/rng.ts";
+import { hash32, Rng } from "../lib/rng.ts";
 import { type History, HistoryBuilder } from "../traits/history.ts";
 
 /** The hidden habits of an invented listener. The traits should recover these from the plays alone. */
@@ -19,6 +19,8 @@ export interface Habits {
   /** Share of plays drawn from a second, after-midnight peak. */
   night: number;
   screenHours: number;
+  /** Gives every artist an own favourite part of the day and an own chance of being skipped. */
+  quirks?: boolean;
 }
 
 export const DAY = 86_400_000;
@@ -97,6 +99,17 @@ export interface SynthOptions {
   periods: { days: number; habits: Habits }[];
 }
 
+/** For a listener with quirks: swaps most artists that don't suit the hour for the next one that does. */
+function suits(known: readonly number[], a: number, at: number): number {
+  const want = Math.floor(((at % DAY) / DAY) * 4);
+  if (hash32(`${a}@${at}`) % 10 < 3) return a;
+  for (let step = 0; step < 12; step++) {
+    const other = known[(known.indexOf(a) + step) % known.length];
+    if (hash32(`artist ${other}`) % 4 === want) return other;
+  }
+  return a;
+}
+
 /** Simulates day after day of listening. Fully determined by its options. */
 export function synthesise(opts: SynthOptions): History {
   const rng = new Rng(opts.seed);
@@ -141,10 +154,12 @@ export function synthesise(opts: SynthOptions): History {
             rng.next() < habits.novelty
               ? discover()
               : known[Math.floor(known.length * rng.next() ** habits.skew)];
+          if (habits.quirks) a = suits(known, a, at);
           t = Math.floor(TRACKS_PER_ARTIST * rng.next() ** 1.4);
         }
         const length = 150_000 + ((a * 7919 + t * 104_729) % 130) * 1000;
-        const skipped = rng.next() < habits.skip;
+        const dislike = habits.quirks ? [0.2, 0.4, 1, 2.6][hash32(`skip ${a}`) % 4] : 1;
+        const skipped = rng.next() < habits.skip * dislike;
         const ms = skipped ? Math.round(rng.range(1500, length * (rng.next() < 0.75 ? 0.18 : 0.8))) : length;
         artistIds[a] ??= out.artistId(artistName(a));
         const slot = a * TRACKS_PER_ARTIST + t;

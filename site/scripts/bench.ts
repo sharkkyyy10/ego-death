@@ -3,9 +3,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { arch, cpus, platform } from "node:os";
 import { gzipSync } from "node:zlib";
+import { drawRounds } from "../src/double/double.ts";
 import { type InputFile, readFiles } from "../src/parse/files.ts";
 import { localClock } from "../src/parse/localtime.ts";
 import { type Habits, synthesise } from "../src/synth/listener.ts";
+import { dissolve } from "../src/traits/dissolve.ts";
 import { measureYears } from "../src/traits/metrics.ts";
 
 const RUNS = 7;
@@ -68,6 +70,9 @@ const parseMs = median(() => void readFiles(files));
 // A new clock each time, so that the time zone lookups are part of the measurement.
 const measureMs = median(() => void measureYears(read, localClock("Europe/Paris")));
 
+const doubleMs = median(() => void drawRounds(read, localClock("Europe/Paris")));
+const dissolveMs = median(() => void dissolve(read, localClock("Europe/Paris")));
+
 const dist = new URL("../dist/", import.meta.url);
 const html = readFileSync(new URL("index.html", dist), "utf8");
 const scripts = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)].map((m) => m[1]);
@@ -82,7 +87,7 @@ const out = {
     megabytes: Math.round(files.reduce((n, f) => n + f.bytes.length, 0) / 1e6),
   },
   runs: RUNS,
-  medianMs: { parse: parseMs, measure: measureMs },
+  medianMs: { parse: parseMs, measure: measureMs, double: doubleMs, dissolve: dissolveMs },
   initialJsKilobytesGzip: Math.round(initial / 100) / 10,
 };
 writeFileSync(new URL("../../results/bench.json", import.meta.url), `${JSON.stringify(out, null, 1)}\n`);

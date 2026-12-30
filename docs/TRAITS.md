@@ -47,6 +47,30 @@ screen time.
   which is a single number per listener).
 - `correlations`: rank correlation between every pair of traits.
 
+## The double
+
+`site/src/double/double.ts` draws questions about pairs of artists. Each has a true description and one with the two
+names swapped, so both contain the same words and a stranger can only guess.
+
+- **Candidates.** The 40 most played artists with at least 30 plays, over the whole history.
+- **Habits.** Part of the day, weekend, skips, repeats within 24 hours, first play, number of plays.
+- **Evidence.** For the first four, the two shares must differ by 15 points and by six standard errors. The error is a
+  jackknife over weeks, because plays come in bursts, and never smaller than independent plays would give. Each
+  artist needs at least eight effective weeks, (Σn)² ÷ Σn² over the plays n of each week.
+- **Facts.** "First play" needs 60 days between the two artists, and between the start of the history and the later one.
+  "Number of plays" needs a ratio between 1.5 and 4.
+- **Check.** Simulated listeners treat all artists alike in timing and skipping, so any such question about them would be
+  a false alarm. A test on 100 of them allows none.
+
+The result is compared with coin flips: the chance of at least k right out of n is Σ C(n, i) ÷ 2ⁿ for i ≥ k.
+
+## Dissolution
+
+`site/src/traits/dissolve.ts` removes up to eight artists from the latest year. Each step tries the 24 most played
+artists that are left and removes the one whose absence moves the traits furthest from the original, as the mean
+absolute change over the first seven. Always On is left out because it falls whenever anything is removed. The search
+is greedy, so another set of the same size could go further. The control removes the same number of plays at random.
+
 ## Buckets
 
 Shared links, rarity and contributions use only ten buckets per trait: ⌊value ÷ 10⌋, with 100 in the top bucket.

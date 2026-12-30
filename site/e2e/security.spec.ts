@@ -67,7 +67,7 @@ test("no page raises a policy violation or an error", async ({ page }) => {
   await page.getByRole("link", { name: "Make my card" }).click();
   await expect(page.locator(".stage canvas")).toHaveCount(2);
   await page.getByRole("button", { name: "Save as image" }).click();
-  for (const path of ["/how", "/limits", "/privacy", "/"]) {
+  for (const path of ["/double", "/dissolve", "/how", "/limits", "/privacy", "/"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
   }

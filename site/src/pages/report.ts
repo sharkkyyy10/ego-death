@@ -121,6 +121,16 @@ export const report: Page = (root) => {
     ),
   );
   if (mirror) root.append(triangles(mirror));
+  const { double } = state();
+  root.append(
+    h(
+      "section",
+      { class: "friends" },
+      h("h2", {}, t.double.teaser),
+      h("p", {}, double ? t.double.last(double.right, double.total) : t.double.lead),
+      h("a", { class: "button", href: "/double" }, double ? t.double.retry : t.double.start),
+    ),
+  );
   const friends = friendsPanel(() => render());
   root.append(friends.element);
   return friends.stop;

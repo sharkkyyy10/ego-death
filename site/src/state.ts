@@ -1,7 +1,7 @@
 import type { NewCard, Rarity } from "./api/client.ts";
 import type { Reading } from "./parse/messages.ts";
 import { NO_SCREEN, type ScreenTime } from "./parse/screen.ts";
-import { traitValues } from "./traits/traits.ts";
+import { TRAITS, traitValues } from "./traits/traits.ts";
 
 /** Everything the site remembers. It lives in this browser's local storage and nowhere else. */
 export interface Session {
@@ -19,6 +19,8 @@ export interface Session {
   rival: string | null;
   /** The card friends can rate, with the averages seen last. */
   mirror: (NewCard & { n: number; counted: number; means: number[] | null }) | null;
+  /** Result of the last test against the double. */
+  double: { right: number; total: number } | null;
 }
 
 const KEY = "ego-death:session";
@@ -32,16 +34,55 @@ const fresh = (): Session => ({
   contributed: null,
   rival: null,
   mirror: null,
+  double: null,
 });
+
+const scores = (v: unknown): boolean =>
+  Array.isArray(v) && v.length === TRAITS.length && v.every((n) => Number.isFinite(n) && n >= 0 && n <= 100);
+// biome-ignore lint/suspicious/noExplicitAny: this is where data of unknown shape gets checked
+type Unknown = any;
+/** What a saved field must look like to be used. A field that fails is dropped; the others are kept. */
+const VALID: { [K in keyof Session]: (v: Unknown) => boolean } = {
+  version: (v) => v === 1,
+  self: scores,
+  screen: (v) => (v.hours === null || Number.isFinite(v.hours)) && Array.isArray(v.categories),
+  zone: (v) => typeof v === "string",
+  reading: (v) =>
+    typeof v.zone === "string" &&
+    Array.isArray(v.reports) &&
+    v.years.length > 0 &&
+    v.years.every(
+      (y: Unknown) => Number.isFinite(y.from) && Number.isFinite(y.metrics.plays) && y.facts.hours,
+    ),
+  rarity: (v) => typeof v.digits === "string" && Number.isFinite(v.result.oneIn),
+  contributed: (v) => typeof v === "string",
+  rival: (v) => typeof v === "string",
+  mirror: (v) =>
+    typeof v.id === "string" && typeof v.ownerKey === "string" && (v.means === null || scores(v.means)),
+  double: (v) => Number.isInteger(v.right) && Number.isInteger(v.total),
+};
+
+/** Turns whatever was saved, by an older version or by hand, into a session that every page can trust. */
+export function restore(saved: Unknown): Session {
+  const session = fresh();
+  if (saved?.version !== 1) return session;
+  for (const key of Object.keys(session) as (keyof Session)[]) {
+    try {
+      if (saved[key] !== null && VALID[key](saved[key])) Object.assign(session, { [key]: saved[key] });
+    } catch {
+      // Not even the right kind of thing.
+    }
+  }
+  return session;
+}
 
 function load(): Session {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (saved?.version === 1) return { ...fresh(), ...saved };
+    return restore(JSON.parse(localStorage.getItem(KEY) ?? "null"));
   } catch {
     // Unreadable or blocked storage: start over.
+    return fresh();
   }
-  return fresh();
 }
 
 let session = load();

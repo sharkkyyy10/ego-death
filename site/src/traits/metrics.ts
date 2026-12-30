@@ -192,6 +192,9 @@ const YEAR = 365 * DAY;
 const MIN_PLAYS = 100;
 const MIN_COVER = 270 * DAY;
 
+/** Index of the first play of the latest 365 days. */
+export const yearStart = (h: History): number => lowerBound(h.end, h.end[h.n - 1] - YEAR + 1);
+
 /**
  * Splits a history into 365-day blocks counted back from the last play, oldest first. The newest block is
  * always kept; older ones only while they hold enough plays over enough of the year to be comparable.

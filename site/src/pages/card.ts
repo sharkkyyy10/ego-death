@@ -110,6 +110,15 @@ export const card: Page = (root) => {
   );
   const aging = MOONSHOT && reading.years.length > 1 ? evolution(reading) : null;
   if (aging) root.append(aging.element);
+  root.append(
+    h(
+      "section",
+      { class: "aging" },
+      h("h2", {}, t.dissolve.title),
+      h("p", {}, t.dissolve.teaser),
+      h("a", { class: "button", href: "/dissolve" }, t.dissolve.start),
+    ),
+  );
   return () => {
     aging?.stop();
     gone = true;

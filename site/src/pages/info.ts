@@ -32,6 +32,7 @@ export const how: Page = (root) => {
       ...t.card,
       h("p", {}, h("a", { href: `${REPO}/blob/main/docs/TRAITS.md`, rel: "noopener" }, t.docs)),
     ),
+    section(t.extrasTitle, ...t.extras),
   );
 };
 

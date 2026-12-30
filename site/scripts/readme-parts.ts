@@ -12,7 +12,7 @@ const PARTS: Record<string, string> = {
     (t, i) =>
       `| ${en.traits[i]} | ${validation.recovery[t].toFixed(2)} | ${validation.halfYearAgreement[t].toFixed(2)} |`,
   ).join("\n")}\n`,
-  bench: `A ${bench.history.years}-year history of ${n(bench.history.plays)} plays (${bench.history.megabytes} MB of JSON) is parsed in ${n(bench.medianMs.parse)} ms and measured in ${bench.medianMs.measure} ms: median of ${bench.runs} runs in Node on an ${bench.machine.cpu.replace(/\(R\)|\(TM\)|\d+th Gen /g, "").trim()}. The first page needs ${bench.initialJsKilobytesGzip} kB of gzipped JavaScript.`,
+  bench: `A ${bench.history.years}-year history of ${n(bench.history.plays)} plays (${bench.history.megabytes} MB of JSON) is parsed in ${n(bench.medianMs.parse)} ms and measured in ${bench.medianMs.measure} ms. Building your double takes ${bench.medianMs.double} ms and dissolving you ${bench.medianMs.dissolve} ms. Medians of ${bench.runs} runs in Node on an ${bench.machine.cpu.replace(/\(R\)|\(TM\)|\d+th Gen /g, "").trim()}. The first page needs ${bench.initialJsKilobytesGzip} kB of gzipped JavaScript.`,
   rarity: `with ${n(last.contributors)} simulated contributors, ${n(last.serverTiers.mythic)} of ${n(rarity.cards)} cards came out "mythic".`,
 };
 

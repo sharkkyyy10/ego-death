@@ -747,3 +747,46 @@ td.win {
     padding: 0 16px;
   }
 }
+
+/* The double, and the artists that hold a card together */
+.options {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0;
+}
+.option,
+.option:disabled {
+  text-align: left;
+  font: 400 var(--f1) / 1.4 var(--mono);
+  padding: 24px;
+  background: var(--slab);
+  color: var(--text);
+  border: 2px solid var(--line);
+  opacity: 1;
+  overflow-wrap: anywhere;
+}
+.option:hover:enabled {
+  border-color: var(--text);
+}
+.option.true {
+  border-color: var(--lab);
+}
+.option.false {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+.option[aria-pressed="true"] {
+  border-style: double;
+  border-width: 6px;
+  padding: 20px;
+}
+.losses {
+  padding: 0 0 0 32px;
+  margin: 0 0 24px;
+}
+.losses .gone {
+  color: var(--dim);
+}
+.losses .gone span {
+  text-decoration: line-through;
+}

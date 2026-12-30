@@ -206,6 +206,31 @@ export const fr: Dict = {
       conflict: "C'est déjà fait.",
     },
     back: "Retour au rapport",
+    dissolve: {
+      title: "Mort de l'ego",
+      teaser:
+        "Retirez vos artistes un à un et voyez combien il en faut pour que cette carte montre quelqu'un d'autre.",
+      start: "Dissoudre ma carte",
+      outdated:
+        "Cet historique a été lu avant que les cartes puissent se dissoudre. Chargez-le à nouveau pour essayer.",
+      back: "Retour à ma carte",
+      lead: (n, title) =>
+        n === 1
+          ? `Retirez un artiste et vous n'êtes plus « ${title} ».`
+          : `Retirez ${n} artistes et vous n'êtes plus « ${title} ».`,
+      stubborn: (n, title) => `Même sans vos ${n} artistes les plus importants, vous restez « ${title} ».`,
+      slider: "Retirer des artistes",
+      all: "Tous les artistes",
+      without: (n) => (n === 1 ? "1 artiste en moins" : `${n} artistes en moins`),
+      intact: (title) => `« ${title} », encore au complet.`,
+      still: (title) => `Toujours « ${title} ».`,
+      returned: (title) => `De nouveau « ${title} ». Vos deux premiers traits se tiennent de près.`,
+      now: (title) => `Vous êtes maintenant « ${title} ».`,
+      moved: (points, control) =>
+        `Vos traits ont bougé de ${points} points en moyenne. Perdre autant d'écoutes au hasard les déplace de ${control}.`,
+      plays: (n, count) => (count === 1 ? `${n} écoute` : `${n} écoutes`),
+      note: "Chaque étape retire, parmi vos 24 plus grands artistes, celui dont l'absence vous change le plus, puis mesure à nouveau votre dernière année. Les moyennes ignorent Jamais débranché, qui baisse quoi qu'on retire.",
+    },
     aging: {
       title: "Votre carte vieillit",
       lead: "Votre historique couvre plus d'un an. Chaque année a sa propre carte, mesurée séparément.",
@@ -214,6 +239,73 @@ export const fr: Dict = {
       changes: "Plus grands changements",
       from: (a, b) => `De ${a} à ${b}`,
     },
+  },
+  double: {
+    teaser: "Sauriez-vous vous reconnaître ?",
+    start: "Rencontrer mon double",
+    retry: "Réessayer",
+    last: (right, total) =>
+      `La dernière fois, vous vous êtes distingué de votre double ${right} fois sur ${total}.`,
+    h1: "Lequel est vous ?",
+    lead: "Votre double écoute les mêmes artistes que vous, aussi souvent. Mais deux d'entre eux ont échangé leurs habitudes. Saurez-vous dire qui est qui ?",
+    how: "Les deux descriptions emploient les mêmes mots : il n'y a rien à repérer, sauf vous. Une question n'est posée que si votre historique montre une différence bien au-delà du hasard.",
+    tooFew: "Cet historique est trop court ou trop uniforme pour en tirer un double.",
+    outdated:
+      "Cet historique a été lu avant l'existence de votre double. Chargez-le à nouveau pour le rencontrer.",
+    progress: (i, n) => `Question ${i} sur ${n}`,
+    which: "Lequel est vous ?",
+    whichThem: "Laquelle est la bonne ?",
+    parts: ["après minuit", "le matin", "l'après-midi", "le soir"],
+    you: {
+      hours: (a, p, b, q) => `Vous écoutez ${a} ${p} et ${b} ${q}.`,
+      days: (a, b) => `${a} est plus lié à vos week-ends que ${b}.`,
+      skips: (a, b) => `Vous passez ${a} plus souvent que ${b}.`,
+      loops: (a, b) => `Vous mettez ${a} en boucle plus que ${b}.`,
+      first: (a, b) => `${a} apparaît dans votre historique avant ${b}.`,
+      plays: (a, b) => `Vous écoutez ${a} plus que ${b}.`,
+    },
+    they: {
+      hours: (a, p, b, q) => `Cette personne écoute ${a} ${p} et ${b} ${q}.`,
+      days: (a, b) => `${a} est plus lié à ses week-ends que ${b}.`,
+      skips: (a, b) => `Cette personne passe ${a} plus souvent que ${b}.`,
+      loops: (a, b) => `Cette personne met ${a} en boucle plus que ${b}.`,
+      first: (a, b) => `${a} apparaît dans son historique avant ${b}.`,
+      plays: (a, b) => `Cette personne écoute ${a} plus que ${b}.`,
+    },
+    proof: {
+      hours: (a, x, b, y, part) =>
+        `Parmi les écoutes de ces deux moments de la journée, ${x} % de celles de ${a} ont eu lieu ${part}, contre ${y} % pour ${b}.`,
+      days: (a, x, b, y) => `Écoutes le week-end : ${a} ${x} %, ${b} ${y} %.`,
+      skips: (a, x, b, y) => `Écoutes passées : ${a} ${x} %, ${b} ${y} %.`,
+      loops: (a, x, b, y) => `Même morceau dans les 24 heures : ${a} ${x} % des écoutes, ${b} ${y} %.`,
+      first: (a, x, b, y) => `Première écoute dans cet historique : ${a} le ${x}, ${b} le ${y}.`,
+      plays: (a, x, b, y) => `Écoutes : ${a} ${x}, ${b} ${y}.`,
+    },
+    right: "Exact.",
+    wrong: "C'était votre double.",
+    wrongThem: "C'était son double.",
+    next: "Question suivante",
+    finish: "Voir le résultat",
+    score: (right, total) => `${right} sur ${total}`,
+    luck: (p, right) => `En tirant à pile ou face, on obtient ${right} ou plus dans ${p} des cas.`,
+    perfect: "Vous êtes l'original. Félicitations, sans doute.",
+    good: "Vous vous connaissez mieux qu'une pièce de monnaie.",
+    poor: "Votre double pourrait emménager sans que vous le remarquiez.",
+    again: "Jouer une autre manche",
+    shareTitle: "Quelqu'un vous connaît-il mieux ?",
+    shareLead:
+      "Envoyez les mêmes questions à un ami et voyez qui vous connaît le mieux. Le lien contient les noms d'artistes, les réponses et votre score. Tout se trouve après le #, que les navigateurs n'envoient à aucun serveur.",
+    link: "Lien vers votre test",
+    friendH1: "Connaissez-vous cette personne mieux qu'elle-même ?",
+    friendLead: (n) =>
+      `Quelqu'un a passé un test sur ses propres écoutes. Voici les mêmes ${n} questions. Une réponse décrit cette personne, l'autre décrit un double dont deux artistes sont échangés.`,
+    better: (right, score) =>
+      `Cette personne a obtenu ${score} sur elle-même. Vous, ${right}. Vous la connaissez mieux qu'elle.`,
+    level: (right, _score) =>
+      `Cette personne a aussi obtenu ${right}. Vous la connaissez exactement aussi bien qu'elle.`,
+    worse: (right, score) =>
+      `Cette personne a obtenu ${score} sur elle-même, vous ${right}. Elle garde l'avantage.`,
+    broken: "Ce lien est abîmé. Demandez qu'on vous le renvoie.",
   },
   copy: { copy: "Copier", copied: "Copié" },
   challenge: {
@@ -276,6 +368,11 @@ export const fr: Dict = {
       "La forme sur la carte est le contour de vos huit notes. Ses couleurs viennent d'un modèle simplifié de la lumière dans un film mince, comme une bulle de savon. C'est pourquoi elles changent quand la carte s'incline.",
       "La rareté multiplie la fréquence de chacun de vos huit niveaux parmi les participants. La gemme compare le résultat à celui d'une foule parfaitement uniforme.",
     ],
+    extrasTitle: "Le double et la mort de l'ego",
+    extras: [
+      "Une question sur votre double compare deux de vos artistes sur une seule habitude. Elle n'est posée que si la différence dépasse six erreurs types, calculées d'une semaine à l'autre, pour qu'une semaine avec un seul disque ne passe pas pour une habitude. Deux questions font exception : le nombre d'écoutes et l'ordre d'apparition sont de simples faits.",
+      "La carte qui se dissout retire vos artistes un à un et refait toutes les mesures à chaque fois. À côté, le même nombre d'écoutes est retiré au hasard : si vos traits bougent bien plus dans le premier cas, c'est que ces artistes comptaient, pas seulement le volume.",
+    ],
     docs: "Formules et conventions exactes",
   },
   limits: {
@@ -305,7 +402,7 @@ export const fr: Dict = {
     lead: "Votre historique d'écoute ne quitte jamais ce navigateur. Rien n'est envoyé tant que vous n'appuyez pas sur un bouton qui l'annonce.",
     deviceTitle: "Ce qui reste sur votre appareil",
     device: [
-      "Votre export est lu dans cet onglet, puis oublié. Le script qui le lit est soumis à une règle du navigateur qui bloque toute connexion réseau. Le site garde vos réponses, votre temps d'écran et les résultats mesurés dans le stockage local de ce navigateur, y compris le nom de votre artiste et de votre morceau les plus écoutés. C'est ce qui vous permet de retrouver votre rapport.",
+      "Votre export est lu dans cet onglet, puis oublié. Le script qui le lit est soumis à une règle du navigateur qui bloque toute connexion réseau. Le site garde vos réponses, votre temps d'écran et les résultats mesurés dans le stockage local de ce navigateur, y compris le nom de votre morceau le plus écouté et des artistes cités par votre double et votre carte. C'est ce qui vous permet de retrouver votre rapport.",
       "Pas de cookies, pas de mesure d'audience, aucun script ni police venant d'un tiers.",
     ],
     forget: "Supprimer tout ce qui est stocké ici",
@@ -332,6 +429,10 @@ export const fr: Dict = {
       [
         "Quand vous ouvrez ou partagez un duel",
         "Rien. Les chiffres sont dans la partie du lien après le #, que les navigateurs n'envoient pas.",
+      ],
+      [
+        "Quand vous partagez votre double",
+        "Rien ne nous est envoyé. Le lien contient lui-même les questions, avec les noms d'artistes et les réponses, ainsi que votre score. Toute personne qui a le lien peut les lire.",
       ],
     ],
     hashTitle: "À propos de ces empreintes",

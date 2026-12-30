@@ -24,9 +24,18 @@ test("the whole flow is accessible at phone width, in French too", async ({ page
   await audit(page);
   await loadDemo(page);
   await audit(page);
+  await page.getByRole("link", { name: "Meet my double" }).click();
+  await audit(page);
+  await page.locator(".option").first().click();
+  await audit(page);
+  await page.goto("/report");
   await page.getByRole("link", { name: "Make my card" }).click();
   await expect(page.locator(".stage canvas")).toBeVisible();
   await audit(page);
+  await page.getByRole("link", { name: "Dissolve my card" }).click();
+  await expect(page.locator(".stage canvas")).toBeVisible();
+  await audit(page);
+  await page.goto("/card");
   await page.getByRole("button", { name: "Français" }).click();
   await expect(page.locator(".stage canvas")).toBeVisible();
   await audit(page);

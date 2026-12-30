@@ -24,7 +24,11 @@ No export at hand? The site has an invented demo listener.
    replied. Each trait becomes a triangle labelled consensus, blind spot, mask or shared myth.
 4. **You get a card.** Its shape is your eight scores, coloured by a simplified thin-film model that shifts as the
    card tilts. Save it as an image or a six-second loop, or challenge someone to a battle.
-5. **It ages.** With more than one year of history, the card morphs from each year to the next.
+5. **You meet your double.** It plays the same artists as you, just as often, with one habit swapped between two of
+   them. Can you tell which one is you? Send the same questions to a friend and see who knows you better.
+6. **It dissolves.** Take your artists away one by one, starting with the one that changes you most, and see how many
+   it takes until the card shows someone else.
+7. **It ages.** With more than one year of history, the card morphs from each year to the next.
 
 ## Does the arithmetic hold up?
 
@@ -48,7 +52,7 @@ between a score and the habit behind it. *Half-years agree* compares the two hal
 This shows that the formulas measure what they describe, on listeners we made up. It says nothing about real people.
 Source: [results/validation.json](results/validation.json).
 
-**Speed.** <!-- bench -->A 10-year history of 309,075 plays (142 MB of JSON) is parsed in 683 ms and measured in 107 ms: median of 7 runs in Node on an Intel Core i7-11850H @ 2.50GHz. The first page needs 34.4 kB of gzipped JavaScript.<!-- /bench -->
+**Speed.** <!-- bench -->A 10-year history of 309,075 plays (142 MB of JSON) is parsed in 572 ms and measured in 51 ms. Building your double takes 35 ms and dissolving you 653 ms. Medians of 7 runs in Node on an Intel Core i7-11850H @ 2.50GHz. The first page needs 34.4 kB of gzipped JavaScript.<!-- /bench -->
 Source: [results/bench.json](results/bench.json).
 
 ## Honest limits
@@ -70,13 +74,15 @@ Your history stays in the browser. The server is contacted only when you press a
 | Action | Sent | Stored |
 |---|---|---|
 | Check rarity | 8 digits (0–9) | nothing |
-| Contribute, after ticking a box | the same 8 digits | eight counters and a total go up by one; a hash of IP address and date for the daily limit |
-| Ask friends | a request for a card | card number, hash of the owner key, sums of ratings; expires after 30 days or when you delete it |
-| Rate a friend | 8 scores | added to the sums; a hash of IP address and card number, so nobody answers twice |
+| Contribute, after ticking a box | the same 8 digits | eight counters and a total go up by one; a hash of the IP address with a random key that lasts one day |
+| Ask friends | a request for a card | hashes of the card number and of the owner key, sums of ratings; expires after 30 days or when you delete it |
+| Rate a friend | 8 scores | added to the sums; a hash of the IP address keyed with the card number, so nobody answers twice |
+| Share your double | nothing, the questions stay in the link's `#` fragment | nothing |
 | Battle | nothing, the digits stay in the link's `#` fragment | nothing |
 
-Hashed IP addresses are not perfect anonymity, and an owner who watches the averages after the third answer could
-estimate the next one. The [privacy page](https://ego-death.shantpaulchanditala.workers.dev/privacy) says so too.
+The script that reads your history is served with a policy that blocks every network connection, and a test tries to
+break out. Averages move only after every third answer, so an owner can't work out what one friend said. An owner
+who fakes the other answers still could. [SECURITY.md](SECURITY.md) lists the protections and their limits.
 
 ## Builds on
 
@@ -98,6 +104,7 @@ bash scripts/check.sh          # the quality gate, from the repository root
 | `site/src/parse` | export readers, zip handling, time zones |
 | `site/src/traits` | measurements, percentiles, gaps, yearly drift |
 | `site/src/card` | shader, printed face, morph, exports |
+| `site/src/double` | the test against your double |
 | `site/src/mirror` | the three-way comparison |
 | `site/src/synth` | the simulated listeners |
 | `worker` | edge API and database schema |

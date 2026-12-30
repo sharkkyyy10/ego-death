@@ -15,6 +15,7 @@ const NOW: Habits = {
   focus: 1.7,
   night: 0.27,
   screenHours: 5.5,
+  quirks: true,
 };
 
 /** The same person one year earlier: more curious, and asleep at a reasonable hour. */

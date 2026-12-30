@@ -203,6 +203,31 @@ export const en = {
       conflict: "That was already done.",
     },
     back: "Back to the report",
+    dissolve: {
+      title: "Ego death",
+      teaser:
+        "Take your artists away one by one and see how many it takes until this card shows someone else.",
+      start: "Dissolve my card",
+      outdated: "This history was read before cards could dissolve. Load it again to try.",
+      back: "Back to my card",
+      lead: (n: number, title: string) =>
+        n === 1
+          ? `Take away one artist and you stop being ${title}.`
+          : `Take away ${n} artists and you stop being ${title}.`,
+      stubborn: (n: number, title: string) =>
+        `Even without your ${n} most important artists you are still ${title}.`,
+      slider: "Take artists away",
+      all: "All artists",
+      without: (n: number) => (n === 1 ? "1 artist gone" : `${n} artists gone`),
+      intact: (title: string) => `${title}, still whole.`,
+      still: (title: string) => `Still ${title}.`,
+      returned: (title: string) => `And back to ${title}. Your two top traits are close.`,
+      now: (title: string) => `Now you are ${title}.`,
+      moved: (points: string, control: string) =>
+        `Your traits moved ${points} points on average. Losing as many plays at random moves them ${control}.`,
+      plays: (n: string, _count: number) => `${n} plays`,
+      note: "Each step removes the artist whose absence changes you most, out of your 24 biggest, and measures your latest year again. The averages leave out Always On, which falls whatever you remove.",
+    },
     aging: {
       title: "Your card ages",
       lead: "Your history covers more than one year. Each year gets its own card, measured on its own.",
@@ -211,6 +236,76 @@ export const en = {
       changes: "Biggest shifts",
       from: (a: string, b: string) => `From ${a} to ${b}`,
     },
+  },
+  double: {
+    teaser: "Would you recognise yourself?",
+    start: "Meet my double",
+    retry: "Try again",
+    last: (right: number, total: number) =>
+      `Last time you told yourself apart from your double ${right} times out of ${total}.`,
+    h1: "Which one is you?",
+    lead: "Your double plays the same artists as you, just as often. But two of them have swapped habits. Can you tell who is who?",
+    how: "Both descriptions use the same words, so there is nothing to spot except yourself. Questions are only asked where your history shows a difference far beyond chance.",
+    tooFew: "This history is too short or too even to build a double from it.",
+    outdated: "This history was read before your double existed. Load it again to meet them.",
+    progress: (i: number, n: number) => `Question ${i} of ${n}`,
+    which: "Which one is you?",
+    whichThem: "Which one is your friend?",
+    parts: ["after midnight", "in the morning", "in the afternoon", "in the evening"],
+    you: {
+      hours: (a: string, p: string, b: string, q: string) => `You play ${a} ${p} and ${b} ${q}.`,
+      days: (a: string, b: string) => `${a} is more of a weekend thing for you than ${b}.`,
+      skips: (a: string, b: string) => `You skip ${a} more often than ${b}.`,
+      loops: (a: string, b: string) => `You put ${a} on repeat more than ${b}.`,
+      first: (a: string, b: string) => `${a} shows up in your history before ${b}.`,
+      plays: (a: string, b: string) => `You play ${a} more than ${b}.`,
+    },
+    they: {
+      hours: (a: string, p: string, b: string, q: string) => `They play ${a} ${p} and ${b} ${q}.`,
+      days: (a: string, b: string) => `${a} is more of a weekend thing for them than ${b}.`,
+      skips: (a: string, b: string) => `They skip ${a} more often than ${b}.`,
+      loops: (a: string, b: string) => `They put ${a} on repeat more than ${b}.`,
+      first: (a: string, b: string) => `${a} shows up in their history before ${b}.`,
+      plays: (a: string, b: string) => `They play ${a} more than ${b}.`,
+    },
+    proof: {
+      hours: (a: string, x: number, b: string, y: number, part: string) =>
+        `Of the plays in these two parts of the day, ${x}% of ${a}'s came ${part}, against ${y}% of ${b}'s.`,
+      days: (a: string, x: number, b: string, y: number) =>
+        `Played at the weekend: ${a} ${x}% of the time, ${b} ${y}%.`,
+      skips: (a: string, x: number, b: string, y: number) => `Skipped: ${a} ${x}% of the time, ${b} ${y}%.`,
+      loops: (a: string, x: number, b: string, y: number) =>
+        `Same song again within 24 hours: ${a} ${x}% of plays, ${b} ${y}%.`,
+      first: (a: string, x: string, b: string, y: string) =>
+        `First play in this history: ${a} on ${x}, ${b} on ${y}.`,
+      plays: (a: string, x: string, b: string, y: string) => `Plays: ${a} ${x}, ${b} ${y}.`,
+    },
+    right: "Correct.",
+    wrong: "That was your double.",
+    wrongThem: "That was their double.",
+    next: "Next question",
+    finish: "See the result",
+    score: (right: number, total: number) => `${right} out of ${total}`,
+    luck: (p: string, right: number) =>
+      `Someone flipping a coin gets ${right} or more right ${p} of the time.`,
+    perfect: "You are the original. Congratulations, probably.",
+    good: "You know yourself better than a coin does.",
+    poor: "Your double could move in and you might not notice.",
+    again: "Play another round",
+    shareTitle: "Does anyone know you better?",
+    shareLead:
+      "Send a friend the same questions and see who knows you best, them or you. The link contains the artist names, the answers and your score. All of it sits after the #, which browsers don't send to any server.",
+    link: "Link to your test",
+    friendH1: "Do you know them better than they do?",
+    friendLead: (n: number) =>
+      `Someone took a test about their own listening. Here are the same ${n} questions. One answer describes them, the other describes a double with two artists swapped.`,
+    better: (right: number, score: number) =>
+      `They got ${score} about themselves. You got ${right}. You know them better than they do.`,
+    level: (right: number, _score: number) =>
+      `They got ${right} too. You know them exactly as well as they do.`,
+    worse: (right: number, score: number) =>
+      `They got ${score} about themselves, you got ${right}. They are still the expert.`,
+    broken: "This link is damaged. Ask your friend to send it again.",
   },
   copy: { copy: "Copy", copied: "Copied" },
   challenge: {
@@ -273,6 +368,11 @@ export const en = {
       "The shape on the card is your eight scores drawn as one outline. Its colours come from a simplified model of light in a thin film, like a soap bubble, which is why they change as the card tilts.",
       "Rarity multiplies how common each of your eight levels is among the people who contributed. The gem compares your odds with those in a perfectly even crowd.",
     ],
+    extrasTitle: "The double and the ego death",
+    extras: [
+      "A question about your double compares two of your artists on one habit. It is only asked if the difference exceeds six standard errors, estimated from week to week, so that one week with one record doesn't pass for a habit. Two kinds are exempt, because they are plain facts: which artist you played more, and which came first.",
+      "The dissolving card takes your artists away one by one and measures everything again each time. Next to it, as many plays are removed at random. If your traits move much further in the first case, it was those artists that mattered and not just the amount of music.",
+    ],
     docs: "Exact formulas and conventions",
   },
   limits: {
@@ -303,7 +403,7 @@ export const en = {
     lead: "Your listening history never leaves this browser. Nothing is sent until you press a button that says so.",
     deviceTitle: "What stays on your device",
     device: [
-      "Your export is read inside this tab and then dropped. The script that reads it runs under a browser rule that blocks every network connection. The site keeps your answers, your screen time and the measured results in this browser's local storage, including the names of your top artist and track. That is what lets you come back to your report.",
+      "Your export is read inside this tab and then dropped. The script that reads it runs under a browser rule that blocks every network connection. The site keeps your answers, your screen time and the measured results in this browser's local storage, including the names of your top track and of the artists used in your double and on your card. That is what lets you come back to your report.",
       "There are no cookies, no analytics and no third-party scripts or fonts.",
     ],
     forget: "Delete everything stored here",
@@ -330,6 +430,10 @@ export const en = {
       [
         "When you open or share a battle",
         "Nothing. The digits are in the part of the link after the #, which browsers don't send.",
+      ],
+      [
+        "When you share your double",
+        "Nothing is sent to us. The link itself holds the questions, with artist names and answers, and your score. Whoever has the link can read them.",
       ],
     ],
     hashTitle: "About those hashes",
