@@ -173,7 +173,7 @@ export const fr: Dict = {
     ],
     alt: (title, tier) =>
       `Carte à collectionner holographique : ${title}, ${tier}. Les valeurs figurent dans le rapport.`,
-    noWebgl: "Ce navigateur ne peut pas dessiner l'effet holographique. Voici l'impression simple.",
+    noWebgl: "Ce navigateur n'a pas de graphismes 3D : voici l'impression simple, sans paillettes.",
     tilt: "L'incliner avec mon téléphone",
     png: "Enregistrer l'image",
     loop: "Enregistrer une boucle de 6 secondes",

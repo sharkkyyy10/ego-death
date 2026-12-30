@@ -169,7 +169,7 @@ export const en = {
     ],
     alt: (title: string, tier: string) =>
       `Holographic trading card: ${title}, ${tier}. The values are listed in the report.`,
-    noWebgl: "This browser can't draw the foil, so here is the plain print.",
+    noWebgl: "This browser has no 3D graphics, so this is the simpler print, without glitter.",
     tilt: "Tilt it with my phone",
     png: "Save as image",
     loop: "Save as 6-second loop",

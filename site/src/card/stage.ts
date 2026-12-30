@@ -1,8 +1,9 @@
 import { h, motionOff } from "../lib/dom.ts";
 import { REST } from "./export.ts";
-import { type CardData, drawFace, loadCardFonts } from "./face.ts";
+import { type CardData, loadCardFonts } from "./face.ts";
+import { FlatCard } from "./flat.ts";
+import { makeCard } from "./make.ts";
 import { type Look, look } from "./morph.ts";
-import { CardRenderer } from "./renderer.ts";
 import { H, W } from "./shader.ts";
 
 export interface Stage {
@@ -18,29 +19,11 @@ type AskingOrientation = { requestPermission?: () => Promise<"granted" | "denied
 /** A live card that follows the pointer or the phone. With reduced motion it is a still picture. */
 export async function createStage(first: CardData, label: string, noWebgl: string): Promise<Stage> {
   await loadCardFonts();
-  let card: CardRenderer;
-  try {
-    card = new CardRenderer(W, H, W * 2);
-  } catch {
-    // No WebGL: show the printed side without foil.
-    const flat = h("canvas", {
-      width: W * 2,
-      height: H * 2,
-      class: "flat-card",
-      role: "img",
-      "aria-label": label,
-    });
-    drawFace(flat, first);
-    return {
-      element: h("div", { class: "stage" }, flat, h("p", { class: "note" }, noWebgl)),
-      show: (l) => drawFace(flat, l.data),
-      dispose: () => {},
-      askForTilt: null,
-    };
-  }
+  const card = makeCard(W, H, W * 2);
   const { canvas } = card;
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", label);
+  const flat = card instanceof FlatCard;
   const element = h("div", { class: "stage" }, canvas);
   card.setLook(look(first));
 
@@ -108,7 +91,7 @@ export async function createStage(first: CardData, label: string, noWebgl: strin
   if (!still && !asks) listen();
 
   return {
-    element,
+    element: flat ? h("div", {}, element, h("p", { class: "note" }, noWebgl)) : element,
     show(l) {
       card.setLook(l);
       if (still) draw(REST.x, REST.y);

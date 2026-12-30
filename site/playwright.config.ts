@@ -14,7 +14,14 @@ export default defineConfig({
   // WebKit needs libraries that only some Linux systems have. CI always runs it.
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+        // Firefox refuses WebGL on machines without a graphics card, such as CI.
+        launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true } },
+      },
+    },
     ...(process.env.CI || process.env.WEBKIT ? [{ name: "iphone", use: { ...devices["iPhone 15"] } }] : []),
   ],
 });

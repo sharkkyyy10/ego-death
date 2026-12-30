@@ -1,5 +1,5 @@
 import type { CardData } from "./face.ts";
-import { CardRenderer } from "./renderer.ts";
+import { makeCard } from "./make.ts";
 
 export const EXPORT_W = 1080;
 export const EXPORT_H = 1512;
@@ -9,7 +9,7 @@ export const REST = { x: 0.34, y: -0.2 };
 
 /** Renders on an opaque background; `paint` draws the card at a tilt. */
 function sheet(d: CardData) {
-  const renderer = new CardRenderer(EXPORT_W, EXPORT_H, EXPORT_W);
+  const renderer = makeCard(EXPORT_W, EXPORT_H, EXPORT_W);
   renderer.setCard(d);
   const canvas = document.createElement("canvas");
   canvas.width = EXPORT_W;
