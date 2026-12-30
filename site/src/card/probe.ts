@@ -3,14 +3,17 @@ import { faceData } from "./describe.ts";
 import type { CardData } from "./face.ts";
 import type { Look } from "./morph.ts";
 
-async function draw(makeLooks: (m: typeof import("./morph.ts")) => Look[]): Promise<Uint8Array[]> {
-  const [{ CardRenderer }, { loadCardFonts }, m] = await Promise.all([
-    import("./renderer.ts"),
+type Pixels = Uint8Array | Uint8ClampedArray;
+
+/** Uses the painter this browser gets on the card page. */
+async function draw(makeLooks: (m: typeof import("./morph.ts")) => Look[]): Promise<Pixels[]> {
+  const [{ makeCard }, { loadCardFonts }, m] = await Promise.all([
+    import("./make.ts"),
     import("./face.ts"),
     import("./morph.ts"),
   ]);
   await loadCardFonts();
-  const card = new CardRenderer(315, 440, 630);
+  const card = makeCard(315, 440, 630);
   try {
     return makeLooks(m).map((l) => {
       card.setLook(l);
@@ -21,7 +24,7 @@ async function draw(makeLooks: (m: typeof import("./morph.ts")) => Look[]): Prom
   }
 }
 
-function hash(pixels: Uint8Array): string {
+function hash(pixels: Pixels): string {
   let a = 0x811c9dc5;
   for (let i = 0; i < pixels.length; i++) a = Math.imul(a ^ pixels[i], 0x01000193);
   return (a >>> 0).toString(16).padStart(8, "0");

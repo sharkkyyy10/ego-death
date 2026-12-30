@@ -125,5 +125,12 @@ export class FlatCard {
     c.drawImage(this.face, 0, 0, W, H);
   }
 
+  /** The pixels of a fresh frame. */
+  pixels(x: number, y: number): Uint8ClampedArray {
+    this.render(x, y);
+    const c = this.canvas.getContext("2d");
+    return c?.getImageData(0, 0, this.canvas.width, this.canvas.height).data ?? new Uint8ClampedArray();
+  }
+
   dispose(): void {}
 }

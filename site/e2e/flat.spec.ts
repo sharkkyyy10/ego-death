@@ -68,3 +68,27 @@ test("without WebGL the card still dissolves", async ({ page }) => {
   await page.getByLabel("Take artists away").fill("800");
   expect(await picture()).not.toBe(before);
 });
+
+test("without WebGL equal cards are equal, and a morph starts and ends on them", async ({ page }) => {
+  await page.goto("/");
+  const r = await page.evaluate(async () => {
+    interface Probe {
+      cardHash(v: number[]): Promise<string>;
+      morphHash(a: number[], b: number[], t: number): Promise<string>;
+      morphStep(a: number[], b: number[], from: number, to: number): Promise<number>;
+    }
+    const p = (window as unknown as { egoDeath: Probe }).egoDeath;
+    const a = [62, 60, 20, 30, 45, 40, 60, 55];
+    const b = [8, 95, 89, 47, 44, 80, 30, 55];
+    return {
+      a: [await p.cardHash(a), await p.cardHash(a), await p.morphHash(a, b, 0)],
+      b: [await p.cardHash(b), await p.morphHash(a, b, 1)],
+      leaving: await p.morphStep(a, b, 0, 0.005),
+      whole: await p.morphStep(a, b, 0, 1),
+    };
+  });
+  expect(new Set(r.a).size).toBe(1);
+  expect(new Set(r.b).size).toBe(1);
+  expect(r.a[0]).not.toBe(r.b[0]);
+  expect(r.leaving).toBeLessThan(r.whole / 5);
+});

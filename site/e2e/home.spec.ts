@@ -65,3 +65,24 @@ for (const [what, pattern] of [
     expect(failures).toBeGreaterThan(2);
   });
 }
+
+test("leaving a page while a script is loading is not mistaken for a failure", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("h1")).toBeVisible();
+  let asked = 0;
+  // The next page takes longer to arrive than the first retry would wait.
+  await page.route("**/limits", async (route) => {
+    asked++;
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.evaluate(() => {
+    setTimeout(() => location.assign("/limits"), 0);
+    // What a browser reports for a load that the navigation has cut off.
+    setTimeout(() => dispatchEvent(new Event("vite:preloadError")), 100);
+  });
+  await expect(page).toHaveURL(/\/limits$/, { timeout: 8000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Honest limits");
+  expect(asked).toBe(1);
+  expect(await page.evaluate(() => sessionStorage.getItem("ego-death:reloads"))).toBeNull();
+});

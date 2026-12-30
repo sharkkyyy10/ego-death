@@ -7,8 +7,6 @@ die() { printf '\033[1;31m✖\033[0m %s\n' "$*" >&2; exit 1; }
 node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' || die "Node >= 22 required"
 (cd site && npm ci)
 if [[ "${CI:-}" == "true" ]]; then
-  # A software graphics driver, so that Firefox can draw the card.
-  sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri
   (cd site && npx playwright install --with-deps chromium firefox webkit)
 else
   (cd site && npx playwright install chromium firefox)
