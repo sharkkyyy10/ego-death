@@ -4,13 +4,22 @@ import { allZones, browserZone } from "../parse/localtime.ts";
 import type { WorkerReply, WorkerRequest } from "../parse/messages.ts";
 import { startReader } from "../parse/reader.ts";
 import { CATEGORIES, readScreenTime } from "../parse/screen.ts";
-import { go, type Page } from "../router.ts";
+import { go, keep, type Page } from "../router.ts";
 import { patch, state } from "../state.ts";
 import { friendsPanel } from "./mirror.ts";
 
 const EXPORT_HELP = "https://support.spotify.com/article/understanding-your-data/";
 const PRIVACY_PAGE = "https://www.spotify.com/account/privacy/";
 const SAMPLE = "/samples/streaming-history-demo.json";
+
+/** One visit to the page. It outlasts a change of language. */
+interface Visit {
+  chosen: File[];
+  /** What is being read right now. */
+  task: "sample" | WorkerRequest | null;
+  /** What went wrong, in the current language. */
+  problems: (() => string[]) | null;
+}
 
 function screenForm(): HTMLElement {
   const t = tr().evidence;
@@ -55,8 +64,9 @@ export const evidence: Page = (root) => {
   const t = tr().evidence;
   const status = h("div", { class: "status", role: "status" });
   const next = h("a", { class: "button", href: "/report" }, t.next);
+  const visit = keep<Visit>("evidence", () => ({ chosen: [], task: null, problems: null }));
   let worker: Worker | null = null;
-  let chosen: File[] = [];
+  let gone = false;
 
   const show = () => {
     const r = state().reading;
@@ -72,26 +82,49 @@ export const evidence: Page = (root) => {
     );
   };
 
-  const run = (request: WorkerRequest) => {
+  const fail = (problems: () => string[]) => {
+    visit.task = null;
+    visit.problems = problems;
+    status.replaceChildren(...problems().map((text) => h("p", { class: "problem" }, text)));
+  };
+
+  const run = async (task: "sample" | WorkerRequest) => {
     worker?.terminate();
-    worker = startReader();
+    visit.task = task;
+    visit.problems = null;
     status.replaceChildren(h("p", {}, t.reading));
     next.hidden = true;
+    let request = task;
+    if (request === "sample") {
+      try {
+        const res = await fetch(SAMPLE);
+        if (!res.ok) throw new Error(String(res.status));
+        const file = new File([await res.blob()], "streaming-history-demo.json");
+        request = { kind: "files", files: [file], zone: "UTC", demo: true };
+      } catch {
+        if (!gone && visit.task === task) fail(() => [tr().card.failures.offline]);
+        return;
+      }
+      // Something else was chosen during the download, or the page was left.
+      if (gone || visit.task !== task) return;
+    }
+    worker = startReader();
     worker.onmessage = (e: MessageEvent<WorkerReply>) => {
       if (e.data.ok) {
+        visit.task = null;
         patch({ reading: e.data.reading });
         show();
         return;
       }
+      const { reports } = e.data;
       patch({ reading: null });
-      status.replaceChildren(
-        h("p", { class: "problem" }, t.nothing),
-        ...e.data.reports.map((f) =>
-          h("p", { class: "problem" }, `${f.name}: ${t.problems[f.problem ?? "no-music"]}`),
-        ),
-      );
+      fail(() => {
+        const now = tr().evidence;
+        return [now.nothing, ...reports.map((f) => `${f.name}: ${now.problems[f.problem ?? "no-music"]}`)];
+      });
     };
-    worker.onerror = () => status.replaceChildren(h("p", { class: "problem" }, t.crashed));
+    // An error inside the script comes with a message. A script that could not be loaded comes without one.
+    worker.onerror = (e) => fail(() => [e.message ? tr().evidence.crashed : tr().evidence.missing]);
     worker.postMessage(request);
   };
 
@@ -101,14 +134,14 @@ export const evidence: Page = (root) => {
       id: "zone",
       onchange: () => {
         patch({ zone: zone.value });
-        read(chosen);
+        read(visit.chosen);
       },
     },
     ...allZones().map((z) => h("option", { value: z, selected: z === (state().zone ?? browserZone()) }, z)),
   );
   const read = (files: Iterable<File> | null | undefined) => {
-    chosen = [...(files ?? chosen)];
-    if (chosen.length) run({ kind: "files", files: chosen, zone: zone.value, demo: false });
+    visit.chosen = [...(files ?? visit.chosen)];
+    if (visit.chosen.length) run({ kind: "files", files: visit.chosen, zone: zone.value, demo: false });
   };
   const input = h("input", {
     type: "file",
@@ -158,16 +191,9 @@ export const evidence: Page = (root) => {
             {
               type: "button",
               class: "plain-button",
-              onclick: async () => {
-                chosen = [];
-                try {
-                  const res = await fetch(SAMPLE);
-                  if (!res.ok) throw new Error(String(res.status));
-                  const file = new File([await res.blob()], "streaming-history-demo.json");
-                  run({ kind: "files", files: [file], zone: "UTC", demo: true });
-                } catch {
-                  status.replaceChildren(h("p", { class: "problem" }, tr().card.failures.offline));
-                }
+              onclick: () => {
+                visit.chosen = [];
+                run("sample");
               },
             },
             t.demo,
@@ -178,7 +204,7 @@ export const evidence: Page = (root) => {
               type: "button",
               class: "plain-button",
               onclick: () => {
-                chosen = [];
+                visit.chosen = [];
                 run({ kind: "demo-two-years" });
               },
             },
@@ -210,7 +236,10 @@ export const evidence: Page = (root) => {
   const friends = friendsPanel(() => {});
   root.append(friends.element);
   show();
+  if (visit.task) run(visit.task);
+  else if (visit.problems) fail(visit.problems);
   return () => {
+    gone = true;
     worker?.terminate();
     friends.stop();
   };

@@ -1,7 +1,7 @@
 import profile from "../data/demo-profile.json" with { type: "json" };
 import { tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
-import type { Page } from "../router.ts";
+import { keep, type Page } from "../router.ts";
 import { organism } from "../ui/organism.ts";
 import { slider } from "../ui/slider.ts";
 
@@ -9,7 +9,7 @@ const DEMO: readonly number[] = profile.values;
 
 export const home: Page = (root) => {
   const t = tr();
-  const guess = [80, ...DEMO.slice(1)];
+  const guess = keep("guess", () => [80, ...DEMO.slice(1)]);
   const figure = organism(t.traits);
   const readout = h("p", { class: "readout", "aria-live": "polite" });
   const paint = () => {

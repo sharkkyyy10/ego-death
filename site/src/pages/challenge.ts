@@ -1,7 +1,7 @@
 import { battlePath, parseRival } from "../battle/battle.ts";
 import { tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
-import { go } from "../router.ts";
+import { go, keep } from "../router.ts";
 import { state } from "../state.ts";
 import { copyLink } from "../ui/copy.ts";
 
@@ -9,7 +9,11 @@ import { copyLink } from "../ui/copy.ts";
 export function challengePanel(levels: readonly number[]): HTMLElement {
   const t = tr().challenge;
   const rival = parseRival(state().rival ?? "");
-  const field = h("input", { type: "text", id: "rival", autocomplete: "off" });
+  const typed = keep("rival", () => ({ link: "" }));
+  const field = h("input", { type: "text", id: "rival", autocomplete: "off", value: typed.link });
+  field.addEventListener("input", () => {
+    typed.link = field.value;
+  });
   const error = h("p", { class: "problem", role: "alert" });
   return h(
     "section",

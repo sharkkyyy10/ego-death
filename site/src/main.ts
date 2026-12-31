@@ -56,6 +56,8 @@ function chrome(): void {
           onclick: () => {
             setLang(other);
             render();
+            // The button was drawn again as well.
+            header.querySelector("button")?.focus();
           },
         },
         t.otherLang,

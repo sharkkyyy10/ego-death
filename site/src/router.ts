@@ -8,12 +8,23 @@ const pages = new Map<string, Page>();
 let cleanup: (() => void) | null = null;
 let main: HTMLElement;
 let onRender: () => void = () => {};
+const kept = new Map<string, unknown>();
 
 export function route(path: string, page: Page): void {
   pages.set(path, page);
 }
 
-export function render(focus = false): void {
+/**
+ * Something that lasts as long as the visit to a page. A page that is drawn again, for example in another
+ * language, finds it as it was. A new visit starts afresh.
+ */
+export function keep<T>(name: string, make: () => T): T {
+  if (!kept.has(name)) kept.set(name, make());
+  return kept.get(name) as T;
+}
+
+/** Draws the current page again. */
+export function render(): void {
   cleanup?.();
   cleanup = null;
   const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -22,28 +33,35 @@ export function render(focus = false): void {
   main.dataset.page = path;
   document.title = `Ego-Death: ${tr().title}`;
   onRender();
-  cleanup = page?.(main) ?? null;
-  if (focus) {
-    window.scrollTo(0, 0);
-    main.focus({ preventScroll: true });
-  }
+  // A page that sends the visitor elsewhere returns nothing, and the other page's cleanup is already in place.
+  const stop = page?.(main);
+  if (stop) cleanup = stop;
+}
+
+function visit(): void {
+  kept.clear();
+  render();
+  window.scrollTo(0, 0);
+  main.focus({ preventScroll: true });
 }
 
 export function go(path: string, replace = false): void {
   history[replace ? "replaceState" : "pushState"](null, "", path);
-  render(true);
+  visit();
 }
 
 export function startRouter(target: HTMLElement, hook: () => void): void {
   main = target;
   onRender = hook;
-  window.addEventListener("popstate", () => render(true));
+  window.addEventListener("popstate", visit);
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = (e.target as Element).closest?.("a");
     if (!link || link.origin !== location.origin || link.target || link.hasAttribute("download")) return;
-    if (link.getAttribute("href")?.startsWith("#")) return;
     e.preventDefault();
+    const href = link.getAttribute("href") ?? "";
+    // Following it would replace the part of the address that some pages are made from.
+    if (href.startsWith("#")) return document.getElementById(href.slice(1))?.focus();
     go(link.pathname + link.hash);
   });
   render();

@@ -79,6 +79,8 @@ export const fr: Dict = {
     found: (plays, from, to) => `${plays} écoutes, du ${from} au ${to}.`,
     nothing: "Aucune écoute musicale trouvée.",
     crashed: "Impossible de lire ces fichiers. Essayez les fichiers JSON un par un.",
+    missing:
+      "Le script qui lit vos fichiers n'a pas pu être chargé. Rechargez la page et choisissez-les à nouveau.",
     next: "Voir mon rapport",
     problems: {
       "not-json": "ce n'est pas un fichier JSON valide.",
@@ -406,6 +408,8 @@ export const fr: Dict = {
       "Pas de cookies, pas de mesure d'audience, aucun script ni police venant d'un tiers.",
     ],
     forget: "Supprimer tout ce qui est stocké ici",
+    cardLeft: (until) =>
+      `Tout est supprimé ici, sauf la clé de la carte de vos amis, car le serveur est injoignable. Appuyez à nouveau plus tard pour supprimer aussi la carte. Sinon, elle cessera de fonctionner le ${until}.`,
     sentTitle: "Ce qui est envoyé, et quand",
     sentLead:
       "Le serveur n'enregistre que ce qui figure ici. Comme pour tout site, notre hébergeur (Cloudflare) voit l'adresse de chaque requête.",

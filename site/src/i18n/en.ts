@@ -77,6 +77,7 @@ export const en = {
     found: (plays: string, from: string, to: string) => `${plays} plays, from ${from} to ${to}.`,
     nothing: "No music plays found.",
     crashed: "The files could not be read. Try the JSON files one at a time.",
+    missing: "The script that reads your files could not be loaded. Reload the page and choose them again.",
     next: "See my report",
     problems: {
       "not-json": "not a valid JSON file.",
@@ -407,6 +408,8 @@ export const en = {
       "There are no cookies, no analytics and no third-party scripts or fonts.",
     ],
     forget: "Delete everything stored here",
+    cardLeft: (until: string) =>
+      `Everything here is deleted except the key to your friends' card, because the server can't be reached. Press the button again later to delete the card too. If you don't, it stops working on ${until}.`,
     sentTitle: "What is sent, and when",
     sentLead:
       "The server stores only what is listed here. Like any website, our host (Cloudflare) sees the address of each request.",

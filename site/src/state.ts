@@ -23,7 +23,8 @@ export interface Session {
   double: { right: number; total: number } | null;
 }
 
-const KEY = "ego-death:session";
+const PREFIX = "ego-death:";
+const KEY = `${PREFIX}session`;
 const fresh = (): Session => ({
   version: 1,
   self: null,
@@ -86,6 +87,13 @@ function load(): Session {
 }
 
 let session = load();
+/** Changes that could not be written, because storage is full or blocked. */
+let unsaved: Partial<Session> = {};
+
+// Another tab has changed or deleted something. Without this, the next change made here would undo it.
+globalThis.window?.addEventListener("storage", (e) => {
+  if (e.key === KEY || e.key === null) session = { ...load(), ...unsaved };
+});
 
 export const state = (): Readonly<Session> => session;
 
@@ -98,19 +106,26 @@ export function yearValues(): number[][] {
 export const dataValues = (): number[] | null => yearValues().at(-1) ?? null;
 
 export function patch(change: Partial<Session>): void {
-  session = { ...session, ...change };
+  unsaved = { ...unsaved, ...change };
+  // Starts from what is stored now, not from what this tab read earlier: another tab may have added to it.
+  session = { ...load(), ...unsaved };
   try {
     localStorage.setItem(KEY, JSON.stringify(session));
+    unsaved = {};
   } catch {
     // Storage full or blocked: the session still works until the tab closes.
   }
 }
 
-export function forget(): void {
+/** Deletes everything the site has stored in this browser, except what is given. */
+export function forget(rest: Partial<Session> = {}): void {
   session = fresh();
+  unsaved = {};
   try {
-    localStorage.removeItem(KEY);
+    for (const storage of [localStorage, sessionStorage])
+      for (const key of Object.keys(storage)) if (key.startsWith(PREFIX)) storage.removeItem(key);
   } catch {
     // Blocked storage holds nothing to remove.
   }
+  if (Object.keys(rest).length > 0) patch(rest);
 }

@@ -73,28 +73,27 @@ export const limits: Page = (root) => {
 
 export const privacy: Page = (root) => {
   const t = tr().privacy;
+  const problem = h("p", { class: "problem", role: "alert" });
+  const button = h("button", { type: "button", class: "plain-button" }, t.forget);
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    const { mirror } = state();
+    const r = mirror && (await deleteCard(mirror.id, mirror.ownerKey));
+    button.disabled = false;
+    if (mirror && r?.ok === false && r.reason === "offline") {
+      // Only this key can delete the friends' card, so it has to stay until the server answers.
+      forget({ mirror });
+      const until = new Date(mirror.expiresAt * 1000).toLocaleDateString(locale(), { dateStyle: "medium" });
+      problem.textContent = t.cardLeft(until);
+      return;
+    }
+    forget();
+    go("/");
+  });
   root.append(
     h("h1", {}, t.h1),
     h("p", { class: "lead" }, t.lead),
-    section(
-      t.deviceTitle,
-      ...t.device,
-      h(
-        "button",
-        {
-          type: "button",
-          class: "plain-button",
-          onclick: async () => {
-            // The key to the friends' card is about to be lost, so the card goes first.
-            const { mirror } = state();
-            if (mirror) await deleteCard(mirror.id, mirror.ownerKey);
-            forget();
-            go("/");
-          },
-        },
-        t.forget,
-      ),
-    ),
+    section(t.deviceTitle, ...t.device, button, problem),
     section(
       t.sentTitle,
       t.sentLead,

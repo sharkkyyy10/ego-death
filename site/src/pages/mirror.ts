@@ -1,4 +1,4 @@
-import { createCard, deleteCard, ownerView } from "../api/client.ts";
+import { createCard, deleteCard, type NewCard, ownerView, type Result } from "../api/client.ts";
 import { lang, locale, tr } from "../i18n/index.ts";
 import { h } from "../lib/dom.ts";
 import type { Mirror } from "../mirror/labels.ts";
@@ -10,6 +10,9 @@ import { triangle } from "../ui/triangle.ts";
 export const MIN_RATERS = 3;
 const WAITING_MS = 4000;
 const SETTLED_MS = 30_000;
+
+/** A card that has been asked for. If the page is drawn again meanwhile, it waits for the same one. */
+let making: Promise<Result<NewCard>> | null = null;
 
 export interface Panel {
   element: HTMLElement;
@@ -26,6 +29,7 @@ export function friendsPanel(onReveal: () => void): Panel {
   const message = h("p", { class: "problem", role: "alert" });
   const count = h("p", { role: "status", class: "count" });
   let timer = 0;
+  let round = 0;
   let stopped = false;
 
   const paintCount = () => {
@@ -36,16 +40,19 @@ export function friendsPanel(onReveal: () => void): Panel {
 
   const poll = async () => {
     window.clearTimeout(timer);
+    const mine = ++round;
     const m = state().mirror;
     if (!m || stopped) return;
     if (!document.hidden) {
       const r = await ownerView(m.id, m.ownerKey);
-      if (stopped || state().mirror?.id !== m.id) return;
+      if (stopped || mine !== round || state().mirror?.id !== m.id) return;
       if (r.ok) {
         const changed = JSON.stringify(r.value.means) !== JSON.stringify(m.means);
         patch({ mirror: { ...m, n: r.value.n, counted: r.value.counted, means: r.value.means } });
         paintCount();
-        if (changed) return onReveal();
+        if (changed) onReveal();
+        // Showing the averages may have drawn the page again, with a new panel.
+        if (stopped) return;
       } else if (r.reason === "gone") {
         patch({ mirror: null });
         message.textContent = t.expired;
@@ -60,20 +67,27 @@ export function friendsPanel(onReveal: () => void): Panel {
     const m = state().mirror;
     if (!m) {
       const button = h("button", { type: "button" }, t.create);
-      button.addEventListener("click", async () => {
+      const make = async () => {
         button.disabled = true;
         message.textContent = "";
-        const r = await createCard();
+        making ??= createCard().then((r) => {
+          making = null;
+          if (r.ok) patch({ mirror: { ...r.value, n: 0, counted: 0, means: null } });
+          return r;
+        });
+        const r = await making;
+        if (stopped) return;
         if (r.ok) {
-          patch({ mirror: { ...r.value, n: 0, counted: 0, means: null } });
           paint();
           poll();
         } else {
           button.disabled = false;
           message.textContent = tr().card.failures[r.reason];
         }
-      });
+      };
+      button.addEventListener("click", make);
       body.replaceChildren(h("p", {}, t.lead), button);
+      if (making) make();
       return;
     }
     const until = new Date(m.expiresAt * 1000).toLocaleDateString(locale(), { dateStyle: "medium" });
@@ -85,8 +99,9 @@ export function friendsPanel(onReveal: () => void): Panel {
         const had = state().mirror?.means;
         patch({ mirror: null });
         window.clearTimeout(timer);
-        if (had) return onReveal();
+        if (stopped) return;
         paint();
+        if (had) onReveal();
       } else {
         remove.disabled = false;
         message.textContent = tr().card.failures[r.reason];
